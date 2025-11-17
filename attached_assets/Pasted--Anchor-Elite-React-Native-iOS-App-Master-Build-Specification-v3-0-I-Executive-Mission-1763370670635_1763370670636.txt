@@ -1,0 +1,934 @@
+# 🔥 Anchor: Elite React Native iOS App - Master Build Specification v3.0
+
+## I. Executive Mission Brief
+
+Create a production-grade React Native iOS application serving as a 90-day emotional and practical companion for individuals navigating separation or divorce. This app must achieve **App Store Premium Quality** with cutting-edge liquid glass design, sophisticated micro-interactions, and empathetic AI coaching.
+
+**Success Criteria**:
+- Passes Apple Human Interface Guidelines review
+- Achieves 60fps animations on iPhone 12 and newer
+- Feels like a premium wellness app worth $49.99/year
+- Users describe it as "the most beautiful and healing app I've ever used"
+- Design references: Linear, Arc Browser, Stripe Dashboard, Apple's Fitness+ app
+
+---
+
+## II. Technology Stack & Requirements
+
+### Core Framework
+- **React Native** - Latest stable version as of November 15, 2024
+- **TypeScript** - Strict mode enabled
+- **Expo** - Latest SDK (managed workflow)
+- **iOS Target**: iOS 15.0+ (optimized for iPhone 12 Pro and later)
+
+### Required Libraries
+Use the latest stable versions of these libraries as of November 15, 2024:
+- React Native Reanimated (for 60fps animations)
+- React Native Gesture Handler (for touch interactions)
+- Framer Motion (React Native compatible, for spring physics)
+- React Native SVG (for scalable icons)
+- Expo Linear Gradient (for gradient backgrounds)
+- Expo Blur (for glassmorphism effects)
+- Expo Haptics (for tactile feedback)
+- React Navigation with Stack Navigator
+- Zustand (for global state management)
+- React Native MMKV (for persistent storage)
+- Date-fns (for date manipulation)
+
+### Modern UI Component Libraries
+
+**CRITICAL**: You must research, import, and use components from these design systems:
+
+1. **Kokonut UI** (https://kokonut.dev/)
+   - Use their glass card, button, input, and modal components
+   - Customize their theme to match Anchor's peach palette
+   - Reference their documentation for proper implementation
+
+2. **Blocks UI** 
+   - Use their premium component blocks for complex layouts
+   - Implement their dashboard widgets and card compositions
+   - Follow their patterns for layout structure
+
+3. **Dice UI**
+   - Use their modern navigation components
+   - Implement their interactive element patterns
+   - Follow their micro-interaction guidelines
+
+**Note**: If exact React Native packages don't exist for these libraries, you must implement equivalent components following their design patterns and philosophy from their documentation, GitHub repos, and design examples.
+
+### AI Integration - CRITICAL REQUIREMENT
+
+**YOU MUST USE GPT-5.1 (ChatGPT-5.1) - NO EXCEPTIONS**
+
+- **Model**: `gpt-5.1` (OpenAI's latest model as of November 2024)
+- **Endpoint**: `https://api.openai.com/v1/chat/completions`
+- **Streaming**: Required for conversational UX
+- **Token Budget**: 6000 max per response (GPT-5.1 has larger context window)
+- **Temperature**: 0.7 for empathetic yet consistent responses
+
+**DO NOT USE**:
+- ❌ GPT-4o, GPT-4, GPT-3.5, or any earlier OpenAI models
+- ❌ Claude, Gemini, or any non-OpenAI models
+- ✅ ONLY GPT-5.1
+
+---
+
+## III. Design System - "Liquid Glass Peach"
+
+### Core Design Philosophy
+
+**Light Mode with Warmth**: Anchor uses a sophisticated light color scheme with warm peach accents to convey hope, healing, and forward movement. The liquid glass creates depth without heaviness. This is NOT a dark mode app - it's bright, warm, and uplifting.
+
+**Visual References**: 
+- Apple Fitness+ dashboard aesthetic
+- Linear's clean interface with depth
+- Arc Browser's liquid design elements
+- Stripe Dashboard's sophisticated glass cards
+
+### Color Palette
+
+**Background System (Light Base)**:
+- Primary background: Warm off-white (#FFFBF7)
+- Secondary background: Peach-tinted white (#FFF5EE)
+- Tertiary background: Subtle peach wash (#FEF3E7)
+- Glass surfaces: 60% white with blur
+- Glass on hover: 80% white
+
+**Peach Accent System (Primary Brand)**:
+- Create a full peach color scale from 50 (lightest) to 900 (darkest)
+- Main accent (500): #FF8552
+- Use 500 for primary CTAs and active states
+- Use 100-300 for subtle backgrounds and hover states
+- Use 600-800 for pressed states and dark text on peach
+
+**Supporting Accent Colors**:
+- Coral: #FF6B6B (errors, urgent items)
+- Sage: #95B8A5 (success, completed tasks)
+- Lavender: #C5A3D9 (info, tertiary actions)
+- Cream: #F9E4D4 (subtle highlights)
+- Sand: #E8D5C4 (muted backgrounds)
+
+**Text Hierarchy**:
+- Primary text: Near black (#1A1A1A)
+- Secondary text: Medium gray (#5C5C5C)
+- Tertiary text: Light gray (#8F8F8F)
+- Disabled: Very light gray (#C4C4C4)
+- On peach backgrounds: White
+- On light surfaces: Dark
+
+**Glass System Colors**:
+- Light glass: 70% white with blur
+- Medium glass: 85% white
+- Heavy glass: 95% white
+- Peach-tinted glass: 8% peach overlay
+- Glass borders: 15% peach
+- Warm shadows: 12% peach
+- Accent glow: 25% peach
+
+**Semantic Colors**:
+- Success: Sage green
+- Warning: Warm orange
+- Error: Coral red
+- Info: Lavender
+
+### Gradient Presets
+
+Create gradients for:
+- Warm base backgrounds (off-white to peach-tinted white)
+- Peach glow (light peach to medium peach)
+- Primary peach accents (medium to darker peach)
+- Coral warm (peach to coral)
+- Sunset peach (light to medium to deep peach)
+- Glass shimmer (white to peach-tinted to white)
+- Progress rings (peach gradient, sage green gradient)
+
+### Liquid Glass Implementation Formula
+
+Every glass surface MUST include:
+- Semi-transparent white background (60-95% opacity based on prominence)
+- Blur effect using Expo BlurView (intensity 40-80 based on context)
+- Subtle border (1.5pt, using glass border color)
+- Large border radius (20-32pt for pill shapes)
+- Warm shadow with peach tint (8-24pt offset, 24-32pt blur)
+- Optional: Linear gradient overlay for shimmer effect
+- Interaction states: Increase opacity and border visibility on hover/press
+
+**Hover State Changes**:
+- Background opacity increases (60% → 85%)
+- Border becomes more visible (peach tint increases)
+- Shadow grows larger and more opaque
+- Subtle upward translation (2-4pt)
+
+**Pressed State Changes**:
+- Background opacity maximizes (→ 95%)
+- Scale down slightly (0.98x)
+- Shadow reduces
+
+### Typography System
+
+Use SF Pro (iOS system font) for all text:
+
+**Display Styles** (Hero sections):
+- Display Large: 56pt, bold, tight letter spacing
+- Display: 44pt, bold
+
+**Headings**:
+- H1: 36pt, bold
+- H2: 28pt, semibold
+- H3: 22pt, semibold
+- H4: 18pt, semibold
+
+**Body Text**:
+- Body Large: 18pt, regular, comfortable line height
+- Body: 16pt, regular
+- Body Small: 14pt, regular
+
+**UI Elements**:
+- Caption: 12pt, medium, uppercase, increased letter spacing
+- Button: 16pt, semibold
+
+**Line Heights**: 1.4-1.6x font size for readability
+**Letter Spacing**: Tighter for large text, wider for small/uppercase
+
+---
+
+## IV. Advanced Micro-Interactions & Motion Design
+
+### Animation Principles
+- Follow Apple's Human Interface Guidelines for motion
+- Use spring-based physics (not easing curves) for natural movement
+- Implement stagger animations for sequential element entry
+- Synchronize haptic feedback with visual motion
+- Target 60fps on all animations
+- Use React Native Reanimated for performance (runs on UI thread)
+
+### Required Animation Types
+
+**1. Floating Element Animation** (Continuous):
+- For decorative elements and hero cards
+- Gentle vertical floating motion (8pt range)
+- Subtle rotation (2-4 degrees)
+- Breathing scale effect (1.0 to 1.02)
+- 6-second loop with ease-in-out
+- Creates sense of lightness and life
+
+**2. Liquid Blob Morph** (Background Decoration):
+- SVG path morphing for organic background shapes
+- Morph between 3-4 different organic blob shapes
+- 8-second animation loop
+- Use for decorative background elements
+- Very subtle, doesn't distract from content
+
+**3. Glass Card Entry** (On Screen Load):
+- Cards appear with staggered timing (80ms delay between each)
+- Start from: opacity 0, translated down 40pt, scaled to 0.9
+- Animate to: opacity 1, original position, scale 1.0
+- Use spring physics with medium damping
+- Haptic feedback on first card appearance
+
+**4. Button Press Animation** ("Squish"):
+- Press down: Scale to 0.94x over 100ms
+- Release: Spring back to 1.0x with overshoot
+- High tension, low friction spring
+- Medium haptic feedback on press
+
+**5. Progress Ring Animation**:
+- Circular progress fills from 0 to target value
+- Main fill: 1.4 second ease-out animation
+- Final 10%: Switch to spring for satisfying "pop"
+- Simultaneous number count-up animation
+- Success haptic on completion
+
+**6. Modal Presentation**:
+- Bottom sheet style entrance
+- Start: opacity 0, scale 0.85, translated down 100pt
+- End: opacity 1, scale 1.0, original position
+- Spring animation with slight overshoot
+- Heavy haptic on present
+- Backdrop fades in simultaneously
+
+**7. Checkbox Toggle Animation**:
+- Checking sequence: Scale pulse → checkmark draw → background fill
+- Scale from 1.0 to 1.2 to 1.0 over 300ms
+- Checkmark path draws with stroke animation (400ms)
+- Background fills with peach color (200ms)
+- Unchecking: Quick scale down to 0.8 over 150ms
+- Success haptic on check
+
+**8. Swipe Gesture** (Card Dismiss):
+- Swipe threshold: 100pt distance or high velocity
+- Dismiss animation: Slide out 400pt, fade to 0, height to 0
+- Snap back: Spring physics if threshold not met
+- Warning haptic when dismiss triggers
+
+**9. Tab Indicator Slide** (Navigation):
+- Liquid pill slides between tabs
+- Spring physics with medium damping
+- Smooth follow-through motion
+- Light haptic on each slide
+
+**10. Input Focus Glow**:
+- Border color transitions to peach
+- Shadow appears and grows
+- 300ms smooth transition
+- Light haptic on focus
+
+### Haptic Feedback Patterns
+
+Implement distinct haptic patterns for:
+- **Light**: Toggles, selections, tab changes
+- **Medium**: Button presses, navigation actions
+- **Heavy**: Critical actions, emergency button
+- **Success**: Task completion, saves, milestones
+- **Warning**: Destructive actions, resets
+- **Error**: Validation failures, errors
+- **Selection**: List scrolling, picker items
+
+Synchronize every visual animation with appropriate haptic feedback.
+
+---
+
+## V. Navigation - Floating Pill Tab Bar
+
+### Critical Design Requirement
+
+**DO NOT use a standard bottom tab bar.** You must implement a custom floating pill navigation that hovers above the screen bottom.
+
+### Visual Specifications
+
+**Floating Pill Container**:
+- Position: Absolute, 24pt above bottom edge (plus safe area insets)
+- Horizontal margins: 24pt from screen edges
+- Height: 72pt
+- Shape: Full pill (border radius = height / 2)
+- Glass effect: Light glass with blur, subtle peach-tinted border
+- Large shadow: 12pt vertical offset, 32pt blur radius
+- Contents: 5 tabs arranged horizontally with equal spacing
+
+**Active Indicator** (Liquid Pill):
+- Animated background pill that slides behind active tab
+- Solid peach gradient background (not glass)
+- Height: 56pt (slightly smaller than container)
+- Width: Calculated based on tab width
+- Border radius: 28pt (matches height)
+- Shadow: Peach-tinted, 4pt offset, 8pt blur
+- Animation: Spring physics when sliding between tabs
+
+### Tab Structure (5 Tabs)
+
+1. **Home** - House icon
+2. **Tasks** - CheckSquare icon (with badge showing incomplete count)
+3. **Chat** - Sparkles icon (center position, slightly larger)
+4. **Journal** - BookOpen icon
+5. **Scripts** - FileText icon
+
+### Tab Item Design
+
+**Inactive State**:
+- Icon size: 24pt
+- Icon color: Tertiary text color
+- Label: 11pt, semibold, tertiary color
+- 4pt spacing between icon and label
+
+**Active State** (appears above indicator pill):
+- Icon size: 26pt (slightly larger)
+- Icon color: White (on peach background)
+- Label: 11pt, bold, white
+- Higher z-index than indicator
+
+**Badge** (Tasks tab only):
+- Shows count of incomplete tasks
+- Position: Top right of icon
+- Coral background with white text
+- 20pt minimum width, 20pt height
+- White border (2pt) to separate from glass background
+- Only shows if count > 0
+
+### Interaction Behavior
+
+**Tab Press**:
+1. Light haptic feedback triggers immediately
+2. Indicator pill animates to new tab position using spring physics
+3. Pressed tab scales down briefly (0.9x for 100ms) then springs back
+4. Navigation occurs to corresponding screen
+5. Icon and label colors transition smoothly
+
+**Visual Feedback**:
+- Smooth spring animation on indicator movement
+- No abrupt jumps or cuts
+- Maintains visual hierarchy with active tab always prominent
+
+**Safe Area Handling**:
+- Respect iOS safe area insets at bottom
+- Adjust positioning for devices with/without home indicator
+- Always maintain 24pt minimum spacing from screen edge
+
+---
+
+## VI. Core Feature: No Contact Progress Ring
+
+### Purpose & Importance
+
+The No Contact Progress Ring is a PRIMARY feature that tracks days since last contact with ex-partner. This metric is often more meaningful to users than the 90-day journey counter because it represents active boundary maintenance and healing.
+
+### Visual Design
+
+**Large Circular Progress Ring**:
+- Diameter: 180pt (prominent size)
+- Stroke width: 16pt (thick, substantial)
+- Position: Top left quadrant of home screen
+- Background ring: Subtle glass border color, 30% opacity
+- Progress ring: Sage green gradient (success/growth colors)
+- Line cap: Round for smooth appearance
+- Animated fill on load
+
+**Center Content**:
+- Large day count: 48pt bold number
+- Primary label: "days no contact" in 14pt semibold
+- Encouraging sublabel: "Keep going 💪" in 12pt (changes based on milestones)
+- All text uses primary/secondary text colors
+
+**Container**:
+- Glass card wrapping the entire ring
+- 24pt padding around ring
+- Center-aligned content
+- Subtle shadow for depth
+
+### Data Tracking
+
+Track the following data points:
+- Start date of no contact journey
+- Date of last contact (if any breaks occurred)
+- Current streak (days since last contact)
+- Longest streak achieved (personal record)
+- Total days tracked
+- History of contact breaks with dates and optional notes
+
+### Interaction Features
+
+**1. Tap to View Details**:
+Tapping the ring opens a modal showing:
+- Current streak prominently
+- Longest streak (personal best)
+- Start date of journey
+- Calendar heatmap visualization showing no-contact days
+- History of any contact breaks
+- Button to log a contact break
+
+**2. Log Contact Break**:
+- Prominent button in details modal
+- Triggers confirmation: "Did you break no contact today?"
+- Options: Yes (reset streak) / No (dismiss)
+- If yes: Optional text field for note/context
+- On confirmation: Reset current streak, save previous streak to history
+- Warning haptic feedback on reset
+- Encouraging message: "It's okay. Start again now."
+
+**3. Milestone Celebrations**:
+Automatically trigger celebrations at:
+- Day 7: "One week strong! 🎉"
+- Day 14: "Two weeks of healing 💪"
+- Day 30: "A full month! Incredible 🌟"
+- Day 60: "60 days! You're rebuilding 🚀"
+- Day 90: "90 days! You've transformed 🦋"
+
+Each milestone:
+- Success haptic feedback
+- Confetti animation (brief, tasteful)
+- Encouraging message notification
+- Optional: Save achievement badge
+
+### Animation Sequence
+
+On screen load or when visible:
+1. Ring draws from 0% to current progress over 1.6 seconds
+2. Day count simultaneously animates from 0 to current count
+3. Use ease-out timing for smooth deceleration
+4. Final 10% of animation uses spring for satisfying "pop"
+5. Success haptic fires when animation completes
+6. Encouraging sublabel fades in after ring completes
+
+### Storage
+
+Persist the following in MMKV:
+- No contact start date
+- Last contact date (null if no breaks)
+- Array of break history (date, previous streak, optional note)
+- Longest streak achieved
+
+Calculate current streak on every app open based on start date and any breaks.
+
+---
+
+## VII. Home Screen Layout & Components
+
+### Screen Structure (Top to Bottom)
+
+**1. Header Section**:
+- Time-based greeting ("Good morning, friend")
+- Small avatar/profile icon (top right)
+- 80pt height, 24pt horizontal padding
+
+**2. Emergency Button (HERO Element)**:
+- Full width (minus margins)
+- 88pt height
+- Glass container with coral red accent border
+- Animated pulsing glow effect
+- Lifebuoy icon + "NEED SUPPORT NOW?" text
+- Most visually prominent element on screen
+- Opens emergency modal on press
+
+**3. Progress Section** (Side-by-Side Cards):
+Left: No Contact Progress Ring (described above)
+Right: Journey Progress Card showing:
+- "Day X of 90" prominently
+- Percentage of roadmap complete (calculated from checklist)
+- Small progress bar visualization
+- Encouraging quote that changes based on progress percentage
+
+**4. Daily Insight Card**:
+- Full width glass card
+- Rotating supportive quote or affirmation
+- Quote icon (lavender accent)
+- Quote text (16pt, centered)
+- Attribution (12pt, secondary text)
+- Quotes change daily, cycle through 30+ quotes
+
+**5. Quick Actions Grid** (2x2):
+Four equal glass cards:
+- Tasks (with completion count)
+- Scripts (with favorite count badge)
+- Journal (with entry count this week)
+- Milestones (achievements/badges earned)
+
+Each card:
+- 100pt minimum height
+- Icon (32pt) at top
+- Label (14pt bold) below
+- Tap animation with navigation
+
+### Component Details
+
+**Emergency Button**:
+- Continuous pulsing glow animation (2-second loop)
+- Glow color: Coral with varying opacity (20% to 40%)
+- On press: Heavy haptic, scale down, navigate to emergency modal
+- Most attention-grabbing element - users should never miss this
+
+**Journey Progress Card**:
+- Calculate percentage: (Days elapsed * 0.3) + (Checklist completion * 0.7)
+- Show both metrics clearly
+- Progress bar with peach gradient fill
+- Encouraging messages based on progress:
+  - 0-25%: "Every journey starts with a single step"
+  - 26-50%: "You're building momentum"
+  - 51-75%: "More than halfway there"
+  - 76-99%: "Almost complete!"
+  - 100%: "You've done the work. Proud of you."
+
+**Daily Insight Card**:
+- Rotates through curated quotes about healing, growth, boundaries
+- Quote selection based on day number (day % total_quotes)
+- Examples:
+  - "Healing isn't linear. Some days you climb, some days you rest."
+  - "You're not starting over. You're starting fresh with experience."
+  - "The strongest people aren't those who show strength in front of us, but those who win battles we know nothing about."
+  - Add 30+ total quotes
+
+**Quick Action Cards**:
+- Tasks: Show "X of Y complete" count
+- Scripts: Show number of favorited scripts
+- Journal: Show "X entries this week"
+- Milestones: Show total achievements unlocked
+- All use peach accent for active/complete states
+
+---
+
+## VIII. Emergency Modal (Crisis Support)
+
+### Trigger
+Press the "NEED SUPPORT NOW?" button on home screen or access from floating menu.
+
+### Presentation
+- Full-screen modal (not bottom sheet)
+- Slide up from bottom with spring animation
+- Backdrop: Heavy blur (100 intensity) + 60% dark overlay
+- Dismissible by: Swipe down gesture or tap backdrop
+- Heavy haptic on present
+
+### Layout
+
+**Top Section**:
+- Drag handle (visual affordance for swipe dismiss)
+- Large heading: "Take a Breath"
+- Subheading: "Choose your anchor point"
+- Calming colors (sage green accents)
+
+**Three Action Cards** (Large, stacked vertically):
+
+**1. 3-Minute Guided Breath**:
+- Icon: Lungs/breath symbol (48pt)
+- Title: "3-Minute Guided Breath"
+- Description: "Calm your nervous system"
+- Action: Navigate to breathing exercise screen
+- Breathing screen shows:
+  - Animated expanding/contracting circle
+  - 4-7-8 breathing pattern (4s inhale, 7s hold, 8s exhale)
+  - Haptic pulses on breath transitions
+  - Optional calm background sound
+  - Exit button to return
+
+**2. Review Boundary Scripts**:
+- Icon: Shield or document (48pt)
+- Title: "Boundary Scripts"
+- Description: "Pre-written responses for tough situations"
+- Action: Navigate to Scripts screen, pre-filtered to "Emergency" category
+- Shows de-escalation and boundary-setting scripts first
+
+**3. Quick Journal Entry**:
+- Icon: Pen/paper (48pt)
+- Title: "Just Write It Down"
+- Description: "Release what you're feeling"
+- Action: Navigate to Journal screen
+- Auto-focuses text input
+- Pre-fills with timestamp and "Emergency Vent" mode
+- No pressure to structure thoughts
+
+**Bottom Section**:
+- Secondary button: "I'm Okay Now"
+- Teal/sage accent (less urgent than emergency)
+- Dismisses modal with slide-down animation
+- Medium haptic feedback
+
+### Card Design
+Each action card:
+- 120pt minimum height
+- Glass effect with appropriate accent color
+- Left-aligned icon
+- Title and description stacked
+- Chevron right indicator
+- Press animation: Scale + haptic + navigate
+- Generous touch targets
+
+---
+
+## IX. Checklist Screen (90-Day Tasks)
+
+### Purpose
+Track completion of recovery tasks across four categories, filtered by user's situation.
+
+### Layout
+
+**Sticky Header**:
+- Progress summary: "X of Y complete"
+- Large percentage display (32pt)
+- Horizontal progress bar with gradient
+- Encouraging message based on completion percentage
+
+**Filter Tabs** (Sticky below header):
+- Horizontal scrollable pills
+- Categories: All | Self-Care | Financial | Logistical | Boundaries
+- Each tab shows task count: "Self-Care (12/20)"
+- Active tab: Solid peach background
+- Inactive tabs: Glass with peach border
+- Smooth scroll to section when tapped
+
+**Task List**:
+- Grouped by category with collapsible sections
+- Category headers: Bold, with expand/collapse chevron
+- Task items: Glass cards with checkbox and title
+- Completed tasks: Strikethrough text, subtle appearance
+- Incomplete tasks: Full opacity, prominent
+
+### Task Categories & Counts
+
+**Self-Care** (20 tasks):
+Universal tasks for emotional and physical wellbeing:
+- Schedule therapy
+- Establish sleep routine
+- Join support group
+- Create morning routine
+- Build support circle
+- Plan social activities
+- Start exercise routine
+- Medical checkup
+- Audit social media
+- Create mood playlist
+- Explore new hobbies
+- Practice boundaries
+- Set friend boundaries
+- Peaceful bedroom setup
+- Regular meal schedule
+- Limit alcohol
+- Daily gratitude practice
+- Plan solo trip
+- Update self-care routine
+- Create crisis plan
+
+**Financial** (15 tasks) - *Only for divorce_kids and divorce_assets*:
+- Open individual bank account
+- Pull credit reports
+- Create post-separation budget
+- Inventory shared assets
+- Document shared debts
+- Change direct deposit
+- Remove from authorized accounts
+- Update beneficiaries
+- Consult financial advisor
+- Gather tax returns (3 years)
+- List joint investments
+- Photograph valuables
+- Secure important documents
+- Cancel joint credit cards
+- Set up emergency fund
+
+**Logistical** (18 tasks):
+- Consult attorney
+- Gather relationship documentation
+- Update addresses
+- Change locks if needed
+- Update emergency contacts
+- Secure personal documents
+- Inventory personal items
+- Update will and power of attorney
+- Research health insurance
+- Update car insurance
+- Change all passwords
+- Separate phone plan
+- Update resume
+- Explore housing options
+- Create document filing system
+- Schedule mediation/court dates
+- Understand custody laws (*divorce_kids only*)
+- Document communications
+
+**Communication & Boundaries** (22 tasks):
+- Establish communication guidelines
+- Choose primary communication method
+- Create response templates
+- Set communication time boundaries
+- Inform key people
+- Practice de-escalation
+- Create script for telling children (*divorce_kids only*)
+- Co-parenting communication rules (*divorce_kids only*)
+- Set boundaries with in-laws
+- Parallel parenting plan (*divorce_kids only*)
+- Document agreements in writing
+- Practice "I'll get back to you"
+- Separate divorce email
+- Block/mute on personal social
+- Pick-up/drop-off protocols (*divorce_kids only*)
+- Emergency contact plan for kids (*divorce_kids only*)
+- Practice not defending/explaining
+- Boundaries around new relationships
+- Script for nosy questions
+- Holiday protocols (*divorce_kids only*)
+- Join co-parenting app (*divorce_kids only*)
+- Family event boundaries
+
+### Task Item Design
+
+Each task card includes:
+- Custom animated checkbox (left, 32pt)
+- Task title (16pt, primary text)
+- Category badge (right, pill shape)
+- Tap anywhere to toggle completion
+
+**Checkbox States**:
+- Unchecked: Empty circle, glass border
+- Checking animation: Scale pulse → checkmark draw → peach fill
+- Checked: Solid peach circle, white checkmark
+
+**Interaction**:
+- Tap toggles completion immediately (optimistic update)
+- Success haptic on check
+- Light haptic on uncheck
+- Strikethrough animation (300ms) when checked
+- Card fades slightly when complete
+
+**Category Badges**:
+- Self-Care: Lavender
+- Financial: Gold/warning color
+- Logistical: Sage green
+- Boundaries: Peach accent
+- Small pill with category name
+
+### Filtering Logic
+
+Show/hide tasks based on user's situation:
+- **All situations**: Self-Care, Communication, Most Logistical tasks
+- **Divorce situations only**: Financial category entirely
+- **Divorce with kids only**: Child-related tasks in all categories
+- **Divorce with assets only**: Asset-specific financial tasks
+
+### Data Persistence
+
+Store completed task IDs as array in MMKV.
+On toggle: Add or remove ID from array, save immediately.
+Calculate completion percentage on every render.
+Use optimistic UI updates (update UI before storage completes).
+
+---
+
+## X. Scripts Library Screen
+
+### Purpose
+Searchable library of pre-written, emotionally neutral response templates for common difficult situations.
+
+### Layout
+
+**Search Bar** (Top):
+- Glass card with search icon
+- Placeholder: "Search scripts..."
+- Live filtering as user types
+- Focus glow animation
+
+**Category Filter Chips** (Below search):
+- Horizontal scrollable
+- Pill-shaped chips
+- Categories: All | De-escalation | Logistics | Co-parenting | Boundaries | Legal | Decline
+- Active chip: Solid peach
+- Inactive: Glass with peach border
+
+**Script Cards** (Scrollable list):
+- Expandable/collapsible cards
+- Collapsed: Shows title, category, situation context
+- Expanded: Full script text + guidance
+- Copy button always visible
+
+### Script Categories & Examples
+
+**De-escalation** (8 scripts):
+- The Redirect: Pause heated discussions
+- The Broken Record: Handle repetitive arguments
+- The Information Diet: Deflect invasive questions
+- The Time-Out: Request cooling off period
+- The Acknowledge & Move On: Validate without engaging
+- The Gray Rock: Minimal response technique
+- The Perspective Shift: Refocus on practical matters
+- The Exit Strategy: End unproductive conversations
+
+**Logistics** (12 scripts):
+- Requesting documentation formally
+- Confirming schedule changes
+- Addressing missed deadlines
+- Proposing meeting times
+- Updating contact information
+- Sharing necessary information
+- Declining additional requests
+- Setting logistics boundaries
+- Following up professionally
+- Confirming agreements in writing
+- Reporting issues neutrally
+- Requesting clarification
+
+**Co-parenting** (*divorce_kids only*, 10 scripts):
+- Kid-focused redirect
+- Schedule conflict notification
+- Declining parenting criticism
+- Emergency situation protocol
+- School/activity coordination
+- Medical decision discussion
+- Holiday planning
+- Extended family boundaries
+- Activity preference sharing
+- Behavioral concern discussion
+
+**Boundaries** (15 scripts):
+- The Gentle No: Declining requests
+- The Information Boundary: Keeping privacy
+- The Time Boundary: Off-hours contact
+- The Third Party Boundary: No intermediaries
+- The Topic Boundary: Off-limit subjects
+- The Physical Boundary: Space requirements
+- The Social Media Boundary: Online interactions
+- The New Relationship Boundary: Privacy in dating
+- The Financial Boundary: Money discussions
+- The Family Event Boundary: Separate attendance
+- The Emergency Only: Crisis-only contact
+- The Professional Tone: Keeping it business-like
+- The Recording Notice: Documenting conversations
+- The Lawyer Involvement: Legal representation
+- The Final Statement: Ending the conversation
+
+**Legal/Financial** (*divorce situations*, 8 scripts):
+- Requesting financial documents
+- Acknowledging receipt of legal papers
+- Declining to discuss without attorney
+- Confirming court date
+- Asset division discussion
+- Debt responsibility clarification
+- Support payment confirmation
+- Legal timeline questions
+
+**Decline/Deflect** (7 scripts):
+- The JADE Refusal: No explanation needed
+- The Lawyer Deflect: Refer to attorney
+- The Time-Buy: Request consideration time
+- The Therapy Boundary: Refer to professional
+- The Privacy Statement: Not sharing personal life
+- The Firm No: Clear refusal
+- The No Response: When silence is best
+
+### Script Card Design
+
+**Collapsed State** (Preview):
+- Category badge (top left, colored by category)
+- Copy icon (top right, always visible)
+- Script title (18pt bold)
+- Situation context (14pt, muted, 2 lines max)
+- "Tap to expand" hint if first time
+
+**Expanded State**:
+- All above plus:
+- Full script text in quotable format
+- "When to use" guidance section
+- "Pro tip" section (optional)
+- Large "COPY SCRIPT" button at bottom
+
+**Copy Interaction**:
+- Tap copy button
+- Copies full script text to clipboard
+- Button shows checkmark for 2 seconds
+- Toast confirmation: "Script copied"
+- Success haptic feedback
+
+**Card Interactions**:
+- Tap anywhere on card to expand/collapse
+- Smooth height animation when expanding
+- Scroll to keep title visible when expanding
+- Favorite star icon (top right) for frequently used scripts
+
+### Search & Filter
+
+**Search Functionality**:
+- Searches title, situation, script text, and category
+- Live filtering (no search button)
+- Debounced to avoid excessive re-renders
+- Case-insensitive matching
+- Highlights matching terms (optional)
+
+**Filter Behavior**:
+- Category chips filter to matching scripts
+- "All" shows everything
+- Can combine search with category filter
+- Shows count in each category chip
+
+**Empty States**:
+- No search results: "No scripts match '[query]'. Try different keywords."
+- Category with no items: "These scripts are for [other situations]"
+- Helpful suggestion to try different search or category
+
+### Favorites System
+
+- Star icon on each card to mark as favorite
+- Favorites persist in MMKV storage
+- Quick access to favorites from home screen
+- Shows favorite count on home quick action card
+
+---
+
+## XI. Journal/Vent Vault Screen
+
+### Purpose
+Safe space
