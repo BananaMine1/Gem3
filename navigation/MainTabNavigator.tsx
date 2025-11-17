@@ -1,66 +1,63 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
-import { Platform, StyleSheet } from "react-native";
-import HomeStackNavigator from "@/navigation/HomeStackNavigator";
-import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
-import { useTheme } from "@/hooks/useTheme";
+import HomeScreen from "@/screens/HomeScreen";
+import TasksScreen from "@/screens/TasksScreen";
+import ChatScreen from "@/screens/ChatScreen";
+import JournalScreen from "@/screens/JournalScreen";
+import ScriptsScreen from "@/screens/ScriptsScreen";
+import FloatingTabBar from "@/navigation/FloatingTabBar";
+import { getCommonScreenOptions } from "@/navigation/screenOptions";
 
 export type MainTabParamList = {
-  HomeTab: undefined;
-  ProfileTab: undefined;
+  Home: undefined;
+  Tasks: undefined;
+  Chat: undefined;
+  Journal: undefined;
+  Scripts: undefined;
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
-  const { theme, isDark } = useTheme();
-
   return (
     <Tab.Navigator
-      initialRouteName="HomeTab"
-      screenOptions={{
-        tabBarActiveTintColor: theme.tabIconSelected,
-        tabBarInactiveTintColor: theme.tabIconDefault,
-        tabBarStyle: {
-          position: "absolute",
-          backgroundColor: Platform.select({
-            ios: "transparent",
-            android: theme.backgroundRoot,
-          }),
-          borderTopWidth: 0,
-          elevation: 0,
-        },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
-        headerShown: false,
-      }}
+      initialRouteName="Home"
+      tabBar={(props) => <FloatingTabBar {...props} incompleteTasks={3} />}
+      screenOptions={getCommonScreenOptions()}
     >
       <Tab.Screen
-        name="HomeTab"
-        component={HomeStackNavigator}
+        name="Home"
+        component={HomeScreen}
         options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="home" size={size} color={color} />
-          ),
+          headerShown: false,
         }}
       />
       <Tab.Screen
-        name="ProfileTab"
-        component={ProfileStackNavigator}
+        name="Tasks"
+        component={TasksScreen}
         options={{
-          title: "Profile",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="user" size={size} color={color} />
-          ),
+          title: "My Tasks",
+        }}
+      />
+      <Tab.Screen
+        name="Chat"
+        component={ChatScreen}
+        options={{
+          title: "AI Companion",
+        }}
+      />
+      <Tab.Screen
+        name="Journal"
+        component={JournalScreen}
+        options={{
+          title: "Journal",
+        }}
+      />
+      <Tab.Screen
+        name="Scripts"
+        component={ScriptsScreen}
+        options={{
+          title: "Conversation Scripts",
         }}
       />
     </Tab.Navigator>
