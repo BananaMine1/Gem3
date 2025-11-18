@@ -13,13 +13,17 @@ import { ThemedText } from "@/components/ThemedText";
 import { Spacing, Colors, Typography, BorderRadius } from "@/constants/theme";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { GlassCard } from "@/components/GlassCard";
-import { PrimaryButton } from "@/components/PrimaryButton";
+import { SoulIDCard } from "@/components/SoulIDCard";
 import { storage } from "@/utils/storage";
 import {
   scheduleDailyCheckInReminder,
   scheduleEveningJournalReminder,
   cancelAllNotifications,
 } from "@/utils/notifications";
+import {
+  shareUserData,
+  deleteAllLocalData,
+} from "@/utils/privacy";
 
 interface SettingsScreenProps {
   navigation: any;
@@ -38,7 +42,6 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const loadSettings = async () => {
     const userProgress = await storage.getUserProgress();
     setProgress(userProgress);
-    // Load notification preferences from storage if needed
   };
 
   const handleToggleNotifications = async (value: boolean) => {
@@ -63,10 +66,8 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
     setDailyCheckInEnabled(value);
 
-    if (notificationsEnabled) {
-      if (value) {
-        await scheduleDailyCheckInReminder();
-      }
+    if (notificationsEnabled && value) {
+      await scheduleDailyCheckInReminder();
     }
   };
 
@@ -77,10 +78,8 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
     setEveningJournalEnabled(value);
 
-    if (notificationsEnabled) {
-      if (value) {
-        await scheduleEveningJournalReminder();
-      }
+    if (notificationsEnabled && value) {
+      await scheduleEveningJournalReminder();
     }
   };
 
@@ -91,14 +90,17 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
     Alert.alert(
       "Export Data",
-      "This feature will export all your journal entries, tasks, and progress data as a JSON file.",
+      "Export your journey as a JSON file.",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Export",
           onPress: async () => {
-            // TODO: Implement data export
-            Alert.alert("Coming Soon", "Data export will be available soon!");
+            try {
+              await shareUserData();
+            } catch (error) {
+              Alert.alert("Error", "Failed to export data.");
+            }
           },
         },
       ],
@@ -112,83 +114,20 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
     Alert.alert(
       "Delete All Data",
-      "This will permanently delete all your journal entries, tasks, and progress. This action cannot be undone.",
+      "This cannot be undone. Are you sure?",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
-            // TODO: Implement data deletion
-            Alert.alert(
-              "Confirm Deletion",
-              "Are you absolutely sure? This cannot be undone.",
-              [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Yes, Delete Everything",
-                  style: "destructive",
-                  onPress: async () => {
-                    // Clear all data
-                    await storage.saveTasks([]);
-                    await storage.saveJournalEntries([]);
-                    await storage.saveChatHistory([]);
-                    await storage.saveUserProgress({
-                      currentDay: 1,
-                      startDate: new Date().toISOString(),
-                      checkInStreak: 0,
-                      completedTasks: [],
-                      totalJournalEntries: 0,
-                      noContactStreak: {
-                        currentStreak: 0,
-                        longestStreak: 0,
-                        streakStartDate: new Date().toISOString(),
-                      },
-                    });
-
-                    Alert.alert(
-                      "Data Deleted",
-                      "All your data has been removed.",
-                    );
-                  },
-                },
-              ],
-            );
-          },
-        },
-      ],
-    );
-  };
-
-  const handleResetProgress = () => {
-    if (Platform.OS === "ios") {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    }
-
-    Alert.alert(
-      "Reset Progress",
-      "This will reset your streaks and progress counters, but keep your journal entries and tasks.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Reset",
-          style: "destructive",
-          onPress: async () => {
-            await storage.saveUserProgress({
-              currentDay: 1,
-              startDate: new Date().toISOString(),
-              checkInStreak: 0,
-              completedTasks: [],
-              totalJournalEntries: 0,
-              noContactStreak: {
-                currentStreak: 0,
-                longestStreak: 0,
-                streakStartDate: new Date().toISOString(),
-              },
-            });
-
-            Alert.alert("Progress Reset", "Your progress has been reset.");
-            loadSettings();
+            try {
+              await deleteAllLocalData();
+              Alert.alert("Data Deleted", "Your data has been removed.");
+              // Reset state or navigate to onboarding could go here
+            } catch (error) {
+              Alert.alert("Error", "Failed to delete data.");
+            }
           },
         },
       ],
@@ -200,158 +139,85 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
       <View style={styles.content}>
         <View style={styles.header}>
           <ThemedText style={styles.title}>Settings</ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Manage your preferences and data
-          </ThemedText>
         </View>
 
-        {/* Account Section */}
+        {/* Soul ID */}
+        <SoulIDCard
+          name="Traveler"
+          joinedDate={progress ? new Date(progress.startDate).toLocaleDateString() : "..."}
+          daysOfGrowth={progress?.currentDay || 1}
+        />
+
+        {/* Notifications */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Account</ThemedText>
-
-          <GlassCard>
-            <View style={styles.settingRow}>
-              <ThemedText style={styles.settingLabel}>Journey Start</ThemedText>
-              <ThemedText style={styles.settingValue}>
-                {progress
-                  ? new Date(progress.startDate).toLocaleDateString()
-                  : "Loading..."}
-              </ThemedText>
-            </View>
-
-            <View style={[styles.settingRow, styles.settingRowBorder]}>
-              <ThemedText style={styles.settingLabel}>Current Day</ThemedText>
-              <ThemedText style={styles.settingValue}>
-                Day {progress?.currentDay || 1}
-              </ThemedText>
-            </View>
-
-            <Pressable
-              style={styles.settingButton}
-              onPress={handleResetProgress}
-            >
-              <ThemedText style={styles.settingButtonText}>
-                Reset Progress
-              </ThemedText>
-              <Feather name="refresh-cw" size={20} color={Colors.light.coral} />
-            </Pressable>
-          </GlassCard>
-        </View>
-
-        {/* Notifications Section */}
-        <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Notifications</ThemedText>
-
-          <GlassCard>
+          <ThemedText style={styles.sectionTitle}>Rituals & Reminders</ThemedText>
+          <GlassCard style={styles.settingsGroup}>
             <View style={styles.settingRow}>
               <View style={styles.settingInfo}>
-                <ThemedText style={styles.settingLabel}>
-                  Enable Notifications
-                </ThemedText>
-                <ThemedText style={styles.settingDescription}>
-                  Receive reminders and milestone celebrations
-                </ThemedText>
+                <ThemedText style={styles.settingLabel}>Allow Notifications</ThemedText>
               </View>
               <Switch
                 value={notificationsEnabled}
                 onValueChange={handleToggleNotifications}
-                trackColor={{
-                  false: Colors.light.glassBorder,
-                  true: Colors.light.peach500,
-                }}
-                thumbColor={Colors.light.backgroundRoot}
+                trackColor={{ false: Colors.light.glassBorder, true: Colors.light.peach500 }}
+                thumbColor="#FFF"
               />
             </View>
 
-            <View style={[styles.settingRow, styles.settingRowBorder]}>
-              <View style={styles.settingInfo}>
-                <ThemedText style={styles.settingLabel}>
-                  Daily Check-In (9 AM)
-                </ThemedText>
-                <ThemedText style={styles.settingDescription}>
-                  Morning reminder to check in
-                </ThemedText>
-              </View>
-              <Switch
-                value={dailyCheckInEnabled}
-                onValueChange={handleToggleDailyCheckIn}
-                disabled={!notificationsEnabled}
-                trackColor={{
-                  false: Colors.light.glassBorder,
-                  true: Colors.light.peach500,
-                }}
-                thumbColor={Colors.light.backgroundRoot}
-              />
-            </View>
-
-            <View style={[styles.settingRow, styles.settingRowBorder]}>
-              <View style={styles.settingInfo}>
-                <ThemedText style={styles.settingLabel}>
-                  Evening Journal (8 PM)
-                </ThemedText>
-                <ThemedText style={styles.settingDescription}>
-                  Evening prompt to reflect
-                </ThemedText>
-              </View>
-              <Switch
-                value={eveningJournalEnabled}
-                onValueChange={handleToggleEveningJournal}
-                disabled={!notificationsEnabled}
-                trackColor={{
-                  false: Colors.light.glassBorder,
-                  true: Colors.light.peach500,
-                }}
-                thumbColor={Colors.light.backgroundRoot}
-              />
-            </View>
+            {notificationsEnabled && (
+              <>
+                <View style={styles.divider} />
+                <View style={styles.settingRow}>
+                  <View style={styles.settingInfo}>
+                    <ThemedText style={styles.settingLabel}>Morning Check-In</ThemedText>
+                    <ThemedText style={styles.settingSub}>9:00 AM</ThemedText>
+                  </View>
+                  <Switch
+                    value={dailyCheckInEnabled}
+                    onValueChange={handleToggleDailyCheckIn}
+                    trackColor={{ false: Colors.light.glassBorder, true: Colors.light.peach500 }}
+                    thumbColor="#FFF"
+                  />
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.settingRow}>
+                  <View style={styles.settingInfo}>
+                    <ThemedText style={styles.settingLabel}>Evening Reflection</ThemedText>
+                    <ThemedText style={styles.settingSub}>8:00 PM</ThemedText>
+                  </View>
+                  <Switch
+                    value={eveningJournalEnabled}
+                    onValueChange={handleToggleEveningJournal}
+                    trackColor={{ false: Colors.light.glassBorder, true: Colors.light.peach500 }}
+                    thumbColor="#FFF"
+                  />
+                </View>
+              </>
+            )}
           </GlassCard>
         </View>
 
-        {/* Data & Privacy Section */}
+        {/* Data */}
         <View style={styles.section}>
           <ThemedText style={styles.sectionTitle}>Data & Privacy</ThemedText>
-
-          <GlassCard>
-            <Pressable style={styles.settingButton} onPress={handleExportData}>
-              <ThemedText style={styles.settingButtonText}>
-                Export All Data
-              </ThemedText>
-              <Feather
-                name="download"
-                size={20}
-                color={Colors.light.peach500}
-              />
+          <GlassCard style={styles.settingsGroup}>
+            <Pressable style={styles.settingRow} onPress={handleExportData}>
+              <ThemedText style={styles.settingLabel}>Export Data</ThemedText>
+              <Feather name="download" size={20} color={Colors.light.textSecondary} />
             </Pressable>
-
-            <Pressable
-              style={[styles.settingButton, styles.settingRowBorder]}
-              onPress={handleDeleteAllData}
-            >
-              <ThemedText style={[styles.settingButtonText, styles.dangerText]}>
-                Delete All Data
-              </ThemedText>
+            <View style={styles.divider} />
+            <Pressable style={styles.settingRow} onPress={handleDeleteAllData}>
+              <ThemedText style={[styles.settingLabel, styles.dangerText]}>Delete All Data</ThemedText>
               <Feather name="trash-2" size={20} color={Colors.light.coral} />
             </Pressable>
           </GlassCard>
         </View>
 
-        {/* About Section */}
+        {/* About */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>About</ThemedText>
-
-          <GlassCard>
-            <View style={styles.settingRow}>
-              <ThemedText style={styles.settingLabel}>Version</ThemedText>
-              <ThemedText style={styles.settingValue}>1.0.0</ThemedText>
-            </View>
-
-            <View style={[styles.settingRow, styles.settingRowBorder]}>
-              <ThemedText style={styles.settingLabel}>
-                Made with care for your healing journey
-              </ThemedText>
-            </View>
-          </GlassCard>
+          <ThemedText style={styles.versionText}>Anchor v1.0.0 • Made with Love</ThemedText>
         </View>
+
       </View>
     </ScreenScrollView>
   );
@@ -359,67 +225,59 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
 
 const styles = StyleSheet.create({
   content: {
-    gap: Spacing.lg,
+    gap: Spacing.xl,
+    paddingBottom: 100,
   },
   header: {
-    marginBottom: Spacing.md,
+    alignItems: "center",
+    marginBottom: Spacing.sm,
   },
   title: {
-    ...Typography.h1,
+    ...Typography.h2,
     color: Colors.light.text,
   },
-  subtitle: {
-    ...Typography.bodyLarge,
-    color: Colors.light.textSecondary,
-    marginTop: Spacing.xs,
-  },
   section: {
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
   sectionTitle: {
-    ...Typography.h4,
+    ...Typography.caption,
     color: Colors.light.textSecondary,
+    marginLeft: Spacing.sm,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 1,
+  },
+  settingsGroup: {
+    padding: 0,
+    overflow: "hidden",
   },
   settingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: Spacing.md,
-    gap: Spacing.md,
-  },
-  settingRowBorder: {
-    borderTopWidth: 1,
-    borderTopColor: Colors.light.glassBorder,
+    padding: Spacing.md,
   },
   settingInfo: {
-    flex: 1,
+    gap: 2,
   },
   settingLabel: {
     ...Typography.body,
     color: Colors.light.text,
   },
-  settingDescription: {
-    ...Typography.bodySmall,
-    color: Colors.light.textSecondary,
-    marginTop: Spacing.xs,
-  },
-  settingValue: {
-    ...Typography.body,
+  settingSub: {
+    ...Typography.caption,
     color: Colors.light.textSecondary,
   },
-  settingButton: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: Spacing.md,
-  },
-  settingButtonText: {
-    ...Typography.body,
-    color: Colors.light.text,
+  divider: {
+    height: 1,
+    backgroundColor: Colors.light.glassBorder,
+    marginLeft: Spacing.md,
   },
   dangerText: {
     color: Colors.light.coral,
+  },
+  versionText: {
+    ...Typography.caption,
+    color: Colors.light.textTertiary,
+    textAlign: "center",
   },
 });

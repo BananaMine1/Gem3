@@ -8,6 +8,7 @@ import Animated, {
   withSpring,
   withTiming,
   runOnJS,
+  FadeInDown,
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { ThemedText } from "@/components/ThemedText";
@@ -67,7 +68,9 @@ function TaskItem({
 
   const handleToggle = () => {
     if (Platform.OS === "ios") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Success);
+      runOnJS(Haptics.notificationAsync)(
+        Haptics.NotificationFeedbackType.Success,
+      );
     }
 
     if (!task.completed) {
@@ -274,7 +277,7 @@ export default function TasksScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
   header: {
     marginBottom: Spacing.md,

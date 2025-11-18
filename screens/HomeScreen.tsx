@@ -4,16 +4,29 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing, Colors, Typography } from "@/constants/theme";
+import { Spacing, Colors, Typography, BorderRadius } from "@/constants/theme";
 import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { GlassCard } from "@/components/GlassCard";
 import { ProgressRing } from "@/components/ProgressRing";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ContactLogModal } from "@/components/ContactLogModal";
 import { FadeOutTop } from "@/components/FadeOutTop";
+import { ScalePressable } from "@/components/ScalePressable";
+import { LiquidBackground } from "@/components/LiquidBackground";
+import { GrowthTree } from "@/components/GrowthTree";
+import { SolarArc } from "@/components/SolarArc";
 import { storage } from "@/utils/storage";
 import { calculateCurrentDay, isSameDay } from "@/utils/dateHelpers";
 import { UserProgress } from "@/types";
+
+type FeatureCard = {
+  title: string;
+  description: string;
+  icon: keyof typeof Feather.glyphMap;
+  route: string;
+  color: string;
+  isPremium?: boolean;
+};
 
 export default function HomeScreen({ navigation }: any) {
   const [progress, setProgress] = useState<UserProgress | null>(null);
@@ -99,6 +112,13 @@ export default function HomeScreen({ navigation }: any) {
     progress.lastCheckIn &&
     isSameDay(progress.lastCheckIn, new Date().toISOString());
 
+  const handleFeaturePress = (route: string) => {
+    if (Platform.OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    navigation.navigate(route);
+  };
+
   const handleSettingsPress = () => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -106,8 +126,112 @@ export default function HomeScreen({ navigation }: any) {
     navigation.navigate("Settings");
   };
 
+  const healingTools: FeatureCard[] = [
+    {
+      title: "Healing Programs",
+      description: "Structured journeys to guide your healing",
+      icon: "compass",
+      route: "Programs",
+      color: Colors.light.peach400,
+    },
+    {
+      title: "Insights & Progress",
+      description: "Track your mood trends and milestones",
+      icon: "bar-chart-2",
+      route: "Insights",
+      color: Colors.light.sage,
+    },
+  ];
+
+  const supportTools: FeatureCard[] = [
+    {
+      title: "Co-Parenting Tools",
+      description: "Calendar and interaction tracking",
+      icon: "users",
+      route: "CoParenting",
+      color: Colors.light.peach300,
+      isPremium: true,
+    },
+    {
+      title: "Community & Live Sessions",
+      description: "Connect with others on similar journeys",
+      icon: "heart",
+      route: "Community",
+      color: Colors.light.coral,
+      isPremium: true,
+    },
+  ];
+
+  const renderFeatureCard = (feature: FeatureCard) => (
+    <ScalePressable
+      key={feature.route}
+      onPress={() => handleFeaturePress(feature.route)}
+      style={styles.featureCard}
+    >
+      <GlassCard style={styles.featureCardInner}>
+        <View style={styles.featureCardContent}>
+          <View
+            style={[styles.featureIcon, { backgroundColor: feature.color }]}
+          >
+            <Feather name={feature.icon} size={24} color="#FFFFFF" />
+          </View>
+          <View style={styles.featureText}>
+            <View style={styles.featureTitleRow}>
+              <ThemedText style={styles.featureTitle}>
+                {feature.title}
+              </ThemedText>
+              {feature.isPremium && (
+                <View style={styles.premiumBadge}>
+                  <Feather
+                    name="star"
+                    size={12}
+                    color={Colors.light.peach500}
+                  />
+                  <ThemedText style={styles.premiumText}>PRO</ThemedText>
+                </View>
+              )}
+            </View>
+            <ThemedText style={styles.featureDescription}>
+              {feature.description}
+            </ThemedText>
+          </View>
+          <Feather
+            name="chevron-right"
+            size={20}
+            color={Colors.light.textTertiary}
+          />
+        </View>
+      </GlassCard>
+    </ScalePressable>
+  );
+
+  const renderStatCard = (
+    title: string,
+    value: string | number,
+    label: string,
+    icon: keyof typeof Feather.glyphMap,
+  ) => (
+    <GlassCard style={styles.statCard}>
+      <View style={styles.statHeader}>
+        <View style={styles.statIconContainer}>
+          <Feather name={icon} size={20} color={Colors.light.peach500} />
+        </View>
+        {value === 0 || value === "0" ? (
+          <View style={styles.emptyStateBadge}>
+            <ThemedText style={styles.emptyStateText}>Start</ThemedText>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.statContent}>
+        <ThemedText style={styles.statValue}>{value}</ThemedText>
+        <ThemedText style={styles.statLabel}>{label}</ThemedText>
+      </View>
+    </GlassCard>
+  );
+
   return (
     <>
+      <LiquidBackground />
       <ScreenScrollView>
         <View style={styles.header}>
           <HeaderTitle title="Anchor" />
@@ -125,34 +249,27 @@ export default function HomeScreen({ navigation }: any) {
             Day {progress.currentDay} of your healing journey
           </ThemedText>
 
-          <GlassCard style={styles.progressCard}>
-            <View style={styles.progressContent}>
-              <ThemedText style={styles.cardTitle}>
-                No-Contact Streak
-              </ThemedText>
+          <View style={styles.sanctuaryContainer}>
+            <View style={styles.ringContainer}>
               <ProgressRing
                 progress={noContactDays}
-                size={140}
-                strokeWidth={14}
+                size={200}
+                strokeWidth={15}
                 mode="days"
               />
-              <View style={styles.progressText}>
-                <ThemedText style={styles.dayLabel}>
-                  Maintaining healthy boundaries
-                </ThemedText>
-                {progress.noContactStreak.longestStreak > 0 && (
-                  <ThemedText style={styles.streakText}>
-                    Longest: {progress.noContactStreak.longestStreak} days
-                  </ThemedText>
-                )}
-              </View>
+            </View>
+            <GrowthTree streak={noContactDays} />
+            <View style={styles.treeLabelContainer}>
+              <ThemedText style={styles.treeLabel}>
+                {noContactDays} Days of Growth
+              </ThemedText>
               <PrimaryButton
                 title="Log Contact"
                 onPress={() => setShowContactModal(true)}
                 style={styles.logContactButton}
               />
             </View>
-          </GlassCard>
+          </View>
 
           <GlassCard style={styles.checkInCard}>
             <ThemedText style={styles.cardTitle}>Daily Check-In</ThemedText>
@@ -164,7 +281,7 @@ export default function HomeScreen({ navigation }: any) {
               title={alreadyCheckedIn ? "Checked in today" : "Start Check-In"}
               onPress={handleDailyCheckIn}
               style={styles.button}
-              disabled={alreadyCheckedIn}
+              disabled={!!alreadyCheckedIn}
             />
             {progress.checkInStreak > 0 && (
               <ThemedText style={styles.streakInfo}>
@@ -173,21 +290,7 @@ export default function HomeScreen({ navigation }: any) {
             )}
           </GlassCard>
 
-          <View style={styles.statsRow}>
-            <GlassCard style={styles.statCard}>
-              <ThemedText style={styles.statNumber}>
-                {progress.completedTasks.length}
-              </ThemedText>
-              <ThemedText style={styles.statLabel}>Tasks Done</ThemedText>
-            </GlassCard>
 
-            <GlassCard style={styles.statCard}>
-              <ThemedText style={styles.statNumber}>
-                {progress.totalJournalEntries}
-              </ThemedText>
-              <ThemedText style={styles.statLabel}>Journal Entries</ThemedText>
-            </GlassCard>
-          </View>
 
           <GlassCard style={styles.quickActionsCard}>
             <ThemedText style={styles.cardTitle}>Quick Actions</ThemedText>
@@ -204,6 +307,20 @@ export default function HomeScreen({ navigation }: any) {
               />
             </View>
           </GlassCard>
+
+          <View style={styles.section}>
+            <ThemedText style={styles.sectionTitle}>Healing Tools</ThemedText>
+            <View style={styles.featureCards}>
+              {healingTools.map(renderFeatureCard)}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <ThemedText style={styles.sectionTitle}>Support Tools</ThemedText>
+            <View style={styles.featureCards}>
+              {supportTools.map(renderFeatureCard)}
+            </View>
+          </View>
         </View>
       </ScreenScrollView>
 
@@ -229,10 +346,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0,
     top: 0,
-    padding: Spacing.sm,
+    padding: Spacing.md,
   },
   content: {
-    gap: Spacing.lg,
+    gap: Spacing.xl,
   },
   greeting: {
     ...Typography.display,
@@ -245,32 +362,35 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     textAlign: "center",
   },
-  progressCard: {
-    marginTop: Spacing.md,
-  },
-  progressContent: {
+  sanctuaryContainer: {
     alignItems: "center",
-    gap: Spacing.md,
+    justifyContent: "center",
+    minHeight: 400,
+    position: "relative",
+  },
+  ringContainer: {
+    position: "absolute",
+    top: 40,
+    alignSelf: "center",
+    zIndex: 20,
+    elevation: 20, // For Android
+  },
+  treeLabelContainer: {
+    position: "absolute",
+    bottom: 20,
+    alignItems: "center",
+    width: "100%",
+    paddingHorizontal: Spacing.xl,
+  },
+  treeLabel: {
+    ...Typography.h2,
+    color: Colors.light.text,
+    marginBottom: Spacing.md,
   },
   logContactButton: {
-    marginTop: Spacing.sm,
-    width: "100%",
-  },
-  progressText: {
-    alignItems: "center",
-  },
-  dayCount: {
-    ...Typography.h2,
-    color: Colors.light.peach500,
-  },
-  dayLabel: {
-    ...Typography.body,
-    color: Colors.light.textSecondary,
-  },
-  streakText: {
-    ...Typography.bodySmall,
-    color: Colors.light.sage,
-    marginTop: Spacing.sm,
+    width: "auto",
+    minWidth: 120,
+    height: 40,
   },
   checkInCard: {
     marginTop: Spacing.md,
@@ -300,11 +420,40 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    alignItems: "center",
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    minHeight: 120,
+    justifyContent: "space-between",
   },
-  statNumber: {
-    ...Typography.h1,
+  statHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  statIconContainer: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyStateBadge: {
+    backgroundColor: Colors.light.peach50,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.pill,
+  },
+  emptyStateText: {
+    ...Typography.caption,
     color: Colors.light.peach500,
+    fontWeight: "600",
+  },
+  statContent: {
+    gap: 4,
+  },
+  statValue: {
+    ...Typography.display,
+    fontSize: 32,
+    color: Colors.light.text,
   },
   statLabel: {
     ...Typography.bodySmall,
@@ -320,5 +469,69 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     marginTop: 0,
+  },
+  section: {
+    marginTop: Spacing.xl,
+  },
+  sectionTitle: {
+    ...Typography.h3,
+    color: Colors.light.text,
+    marginBottom: Spacing.md,
+  },
+  featureCards: {
+    gap: Spacing.md,
+  },
+  featureCard: {
+    width: "100%",
+    marginBottom: Spacing.sm,
+  },
+  featureCardInner: {
+    flex: 1,
+    padding: 0,
+    justifyContent: "center",
+  },
+  featureCardContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    gap: Spacing.md,
+  },
+  featureIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  featureText: {
+    flex: 1,
+  },
+  featureTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
+  },
+  featureTitle: {
+    ...Typography.h4,
+    color: Colors.light.text,
+  },
+  featureDescription: {
+    ...Typography.bodySmall,
+    color: Colors.light.textSecondary,
+    marginTop: Spacing.xs,
+  },
+  premiumBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.light.peach50,
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+  },
+  premiumText: {
+    ...Typography.caption,
+    color: Colors.light.peach500,
+    fontWeight: "700",
   },
 });

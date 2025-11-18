@@ -24,6 +24,15 @@ import { GlassInput } from "@/components/GlassInput";
 import { storage } from "@/utils/storage";
 import { sendChatMessage } from "@/utils/openai";
 import { ChatMessage } from "@/types";
+import { GlowingOrb } from "@/components/GlowingOrb";
+import { useTypewriter } from "@/hooks/useTypewriter";
+import { useVoiceInteraction } from "@/hooks/useVoiceInteraction";
+import { Feather } from "@expo/vector-icons";
+
+const TypewriterText = ({ text, onComplete }: { text: string; onComplete?: () => void }) => {
+  const { displayedText } = useTypewriter({ text, onComplete });
+  return <ThemedText style={styles.messageText}>{displayedText}</ThemedText>;
+};
 
 const promptIdeas = [
   "Daily grounding practices when anxiety spikes",
@@ -37,6 +46,14 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
   const insets = useSafeAreaInsets();
+
+  const { mode, metering, startListening, stopListening } = useVoiceInteraction();
+
+  // Sync loading state with voice mode
+  useEffect(() => {
+    if (mode === 'thinking') setLoading(true);
+    if (mode === 'idle' || mode === 'speaking') setLoading(false);
+  }, [mode]);
 
   useEffect(() => {
     loadMessages();
@@ -96,11 +113,11 @@ export default function ChatScreen() {
   return (
     <View style={styles.container}>
       <ScreenKeyboardAwareScrollView
-        ref={scrollViewRef}
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.content}>
           <View style={styles.header}>
+            <GlowingOrb state={mode === 'idle' && loading ? "thinking" : mode} metering={metering} />
             <ThemedText style={styles.title}>AI Companion</ThemedText>
             <ThemedText style={styles.subtitle}>
               Your supportive guide through this journey
@@ -130,33 +147,40 @@ export default function ChatScreen() {
               </GlassCard>
             </>
           )}
-
-          {messages.map((message) => (
-            <View
-              key={message.id}
-              style={[
-                styles.messageContainer,
-                message.role === "user" && styles.userMessageContainer,
-              ]}
-            >
+          <View style={styles.messagesList}>
+            {messages.map((message, index) => (
               <View
+                key={message.id}
                 style={[
-                  styles.messageBubble,
-                  message.role === "user" && styles.userBubble,
-                  message.role === "assistant" && styles.assistantBubble,
+                  styles.messageContainer,
+                  message.role === "user" && styles.userMessageContainer,
                 ]}
               >
-                <ThemedText
+                <BlurView
+                  intensity={message.role === "assistant" ? 40 : 0}
+                  tint="light"
                   style={[
-                    styles.messageText,
-                    message.role === "user" && styles.userMessageText,
+                    styles.messageBubble,
+                    message.role === "user" && styles.userBubble,
+                    message.role === "assistant" && styles.assistantBubble,
                   ]}
                 >
-                  {message.content}
-                </ThemedText>
+                  <ThemedText
+                    style={[
+                      styles.messageText,
+                      message.role === "user" && styles.userMessageText,
+                    ]}
+                  >
+                    {message.role === "assistant" && index === messages.length - 1 ? (
+                      <TypewriterText text={message.content} />
+                    ) : (
+                      message.content
+                    )}
+                  </ThemedText>
+                </BlurView>
               </View>
-            </View>
-          ))}
+            ))}
+          </View>
 
           {loading && (
             <View style={styles.loadingContainer}>
@@ -271,6 +295,9 @@ const styles = StyleSheet.create({
     ...Typography.bodySmall,
     color: Colors.light.textSecondary,
   },
+  messagesList: {
+    gap: Spacing.md,
+  },
   messageContainer: {
     flexDirection: "row",
     marginBottom: Spacing.sm,
@@ -279,24 +306,25 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   messageBubble: {
-    maxWidth: "80%",
+    maxWidth: "85%",
     padding: Spacing.md,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
+    overflow: "hidden",
   },
   userBubble: {
-    backgroundColor: Colors.light.peach500,
+    backgroundColor: "rgba(255, 133, 82, 0.1)", // Very subtle peach tint
+    borderWidth: 1,
+    borderColor: "rgba(255, 133, 82, 0.2)",
   },
   assistantBubble: {
-    backgroundColor: Colors.light.glass,
-    borderWidth: 1.5,
-    borderColor: Colors.light.glassBorder,
+    backgroundColor: "rgba(255, 255, 255, 0.4)", // Glassy
   },
   messageText: {
     ...Typography.body,
     color: Colors.light.text,
   },
   userMessageText: {
-    color: Colors.light.textOnPeach,
+    color: Colors.light.text, // Dark text on subtle background
   },
   loadingContainer: {
     flexDirection: "row",
@@ -335,7 +363,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.peach500,
     alignItems: "center",
     justifyContent: "center",
-    ...Shadows.sm,
+    ...Shadows.button,
   },
   sendButtonDisabled: {
     backgroundColor: Colors.light.glassBorder,
@@ -346,4 +374,15 @@ const styles = StyleSheet.create({
     color: Colors.light.textOnPeach,
     fontWeight: "600",
   },
+  voiceButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: Spacing.xs,
+  },
+  voiceButtonPressed: {
+    backgroundColor: Colors.light.glassBorder,
+  }
 });

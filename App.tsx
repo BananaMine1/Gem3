@@ -5,12 +5,30 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import MainTabNavigator from "@/navigation/MainTabNavigator";
+import RootNavigator from "@/navigation/RootNavigator";
 import OnboardingScreen from "@/screens/OnboardingScreen";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import {
+  useFonts,
+  Fraunces_700Bold,
+  Fraunces_600SemiBold,
+} from "@expo-google-fonts/fraunces";
+import {
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+} from "@expo-google-fonts/outfit";
 import { storage } from "@/utils/storage";
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Fraunces_700Bold,
+    Fraunces_600SemiBold,
+    Outfit_400Regular,
+    Outfit_500Medium,
+    Outfit_600SemiBold,
+  });
+
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<
     boolean | null
   >(null);
@@ -28,7 +46,7 @@ export default function App() {
     setHasCompletedOnboarding(true);
   };
 
-  if (hasCompletedOnboarding === null) {
+  if (hasCompletedOnboarding === null || !fontsLoaded) {
     return null; // Loading state
   }
 
@@ -39,7 +57,7 @@ export default function App() {
           <KeyboardProvider>
             {hasCompletedOnboarding ? (
               <NavigationContainer>
-                <MainTabNavigator />
+                <RootNavigator />
               </NavigationContainer>
             ) : (
               <OnboardingScreen onComplete={handleOnboardingComplete} />

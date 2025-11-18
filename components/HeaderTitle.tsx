@@ -1,7 +1,8 @@
 import React from "react";
-import { View, StyleSheet, Image } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing, Typography } from "@/constants/theme";
+import { Spacing, Typography, Colors } from "@/constants/theme";
 
 interface HeaderTitleProps {
   title: string;
@@ -10,11 +11,9 @@ interface HeaderTitleProps {
 export function HeaderTitle({ title }: HeaderTitleProps) {
   return (
     <View style={styles.container}>
-      <Image
-        source={require("../assets/images/icon.png")}
-        style={styles.icon}
-        resizeMode="contain"
-      />
+      <View style={styles.iconContainer}>
+        <Feather name="anchor" size={24} color={Colors.light.peach500} />
+      </View>
       <ThemedText style={styles.title}>{title}</ThemedText>
     </View>
   );
@@ -26,10 +25,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "flex-start",
   },
-  icon: {
+  iconContainer: {
+    marginRight: Spacing.sm,
     width: 32,
     height: 32,
-    marginRight: Spacing.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.light.peach50,
+    borderRadius: 10,
   },
   title: {
     ...Typography.h3,

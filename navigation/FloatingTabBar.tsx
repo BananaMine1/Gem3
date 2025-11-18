@@ -27,14 +27,17 @@ type TabItem = {
   badge?: number;
 };
 
-const tabs: TabItem[] = [
-  { name: "Home", label: "Home", icon: "home" },
-  { name: "Tasks", label: "Tasks", icon: "check-square" },
-  { name: "Chat", label: "Chat", icon: "message-circle" },
-  { name: "Journal", label: "Journal", icon: "book-open" },
-  { name: "Scripts", label: "Scripts", icon: "file-text" },
-  { name: "Insights", label: "Insights", icon: "bar-chart-2" },
-];
+// Map of screen names to their display info (only visible tabs)
+const tabConfig: Record<
+  string,
+  { label: string; icon: keyof typeof Feather.glyphMap }
+> = {
+  Home: { label: "Home", icon: "home" },
+  Tasks: { label: "Tasks", icon: "check-square" },
+  Chat: { label: "Chat", icon: "message-circle" },
+  Journal: { label: "Journal", icon: "book-open" },
+  Scripts: { label: "Scripts", icon: "file-text" },
+};
 
 type FloatingTabBarProps = {
   state: any;
@@ -50,12 +53,32 @@ export default function FloatingTabBar({
   const insets = useSafeAreaInsets();
   const activeIndex = useSharedValue(state.index);
 
+  // Build tabs array from visible routes with their actual indices
+  const tabs: (TabItem & { routeIndex: number })[] = state.routes
+    .map((route: any, routeIndex: number) => {
+      const config = tabConfig[route.name];
+      if (!config) return null;
+      return {
+        name: route.name,
+        label: config.label,
+        icon: config.icon,
+        badge: route.name === "Tasks" ? incompleteTasks : undefined,
+        routeIndex, // Store the actual index in state.routes
+      };
+    })
+    .filter(Boolean) as (TabItem & { routeIndex: number })[];
+
+  // Find the visual index of the active route
+  const activeTabIndex = tabs.findIndex(
+    (tab) => tab.routeIndex === state.index,
+  );
+
   useEffect(() => {
-    activeIndex.value = withSpring(state.index, {
+    activeIndex.value = withSpring(activeTabIndex, {
       damping: 20,
       stiffness: 180,
     });
-  }, [state.index]);
+  }, [activeTabIndex]);
 
   const indicatorStyle = useAnimatedStyle(() => {
     const tabWidth = 100 / tabs.length;
@@ -71,7 +94,7 @@ export default function FloatingTabBar({
     };
   });
 
-  const handleTabPress = (index: number, route: any) => {
+  const handleTabPress = (routeIndex: number, route: any) => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
@@ -102,26 +125,29 @@ export default function FloatingTabBar({
           <View style={styles.tabBarInner}>
             <Animated.View style={[styles.indicator, indicatorStyle]}>
               <LinearGradient
-                colors={Gradients.peachPrimary}
+                colors={[...Gradients.peachPrimary]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.indicatorGradient}
               />
             </Animated.View>
 
-            {tabs.map((tab, index) => {
-              const isActive = state.index === index;
-              const isCenterTab = index === 2;
+            {tabs.map((tab, visualIndex) => {
+              const isActive = state.index === tab.routeIndex;
+              const isCenterTab = visualIndex === 2;
               const badge = tab.name === "Tasks" ? incompleteTasks : 0;
 
               return (
                 <Pressable
                   key={tab.name}
-                  onPress={() => handleTabPress(index, state.routes[index])}
+                  onPress={() =>
+                    handleTabPress(tab.routeIndex, state.routes[tab.routeIndex])
+                  }
                   style={({ pressed }) => [
                     styles.tab,
                     pressed && styles.tabPressed,
                   ]}
+                  accessibilityRole="button"
                 >
                   <View style={styles.tabContent}>
                     <View>
@@ -163,26 +189,29 @@ export default function FloatingTabBar({
           <View style={styles.tabBarInner}>
             <Animated.View style={[styles.indicator, indicatorStyle]}>
               <LinearGradient
-                colors={Gradients.peachPrimary}
+                colors={[...Gradients.peachPrimary]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.indicatorGradient}
               />
             </Animated.View>
 
-            {tabs.map((tab, index) => {
-              const isActive = state.index === index;
-              const isCenterTab = index === 2;
+            {tabs.map((tab, visualIndex) => {
+              const isActive = state.index === tab.routeIndex;
+              const isCenterTab = visualIndex === 2;
               const badge = tab.name === "Tasks" ? incompleteTasks : 0;
 
               return (
                 <Pressable
                   key={tab.name}
-                  onPress={() => handleTabPress(index, state.routes[index])}
+                  onPress={() =>
+                    handleTabPress(tab.routeIndex, state.routes[tab.routeIndex])
+                  }
                   style={({ pressed }) => [
                     styles.tab,
                     pressed && styles.tabPressed,
                   ]}
+                  accessibilityRole="button"
                 >
                   <View style={styles.tabContent}>
                     <View>

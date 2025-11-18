@@ -2,24 +2,16 @@ import React, { useState } from "react";
 import { TextInput, StyleSheet, ViewStyle, Platform, View } from "react-native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
-import { Colors, BorderRadius, Spacing, Typography } from "@/constants/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import { Colors, BorderRadius, Spacing, Typography, Gradients } from "@/constants/theme";
 
-interface GlassInputProps {
-  value: string;
-  onChangeText: (text: string) => void;
-  placeholder?: string;
-  multiline?: boolean;
-  numberOfLines?: number;
+interface GlassInputProps extends React.ComponentProps<typeof TextInput> {
   style?: ViewStyle;
 }
 
 export function GlassInput({
-  value,
-  onChangeText,
-  placeholder,
-  multiline = false,
-  numberOfLines = 1,
   style,
+  ...props
 }: GlassInputProps) {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -37,7 +29,7 @@ export function GlassInput({
   const containerStyle = [
     styles.container,
     isFocused && styles.containerFocused,
-    multiline && { height: undefined, minHeight: Spacing.inputHeight * 2 },
+    props.multiline && { height: undefined, minHeight: Spacing.inputHeight * 2 },
     style,
   ];
 
@@ -46,15 +38,17 @@ export function GlassInput({
       <View style={containerStyle}>
         <BlurView intensity={60} tint="light" style={styles.blur}>
           <TextInput
-            value={value}
-            onChangeText={onChangeText}
-            placeholder={placeholder}
+            {...props}
             placeholderTextColor={Colors.light.textTertiary}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            multiline={multiline}
-            numberOfLines={numberOfLines}
-            style={[styles.input, multiline && styles.inputMultiline]}
+            onFocus={(e) => {
+              handleFocus();
+              props.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              handleBlur();
+              props.onBlur?.(e);
+            }}
+            style={[styles.input, props.multiline && styles.inputMultiline]}
           />
         </BlurView>
       </View>
@@ -63,16 +57,24 @@ export function GlassInput({
 
   return (
     <View style={[containerStyle, { backgroundColor: Colors.light.glass }]}>
+      <LinearGradient
+        colors={Gradients.glassShimmer}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.androidGradient}
+      />
       <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
+        {...props}
         placeholderTextColor={Colors.light.textTertiary}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        multiline={multiline}
-        numberOfLines={numberOfLines}
-        style={[styles.input, multiline && styles.inputMultiline]}
+        onFocus={(e) => {
+          handleFocus();
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          handleBlur();
+          props.onBlur?.(e);
+        }}
+        style={[styles.input, props.multiline && styles.inputMultiline]}
       />
     </View>
   );
@@ -107,5 +109,9 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     paddingBottom: Spacing.md,
     textAlignVertical: "top",
+  },
+  androidGradient: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.6,
   },
 });

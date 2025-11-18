@@ -63,6 +63,7 @@ export function PrimaryButton({
       onPressOut={handlePressOut}
       disabled={disabled}
       style={[animatedStyle, style]}
+      accessibilityRole="button"
     >
       <LinearGradient
         colors={

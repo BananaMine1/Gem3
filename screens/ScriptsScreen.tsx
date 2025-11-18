@@ -21,6 +21,9 @@ const categoryIcons: Record<Script["category"], string> = {
   legal: "briefcase",
   emotional: "heart",
   boundaries: "shield",
+  "self-care": "heart",
+  communication: "message-square",
+  financial: "dollar-sign",
 };
 
 export default function ScriptsScreen() {
@@ -55,12 +58,12 @@ export default function ScriptsScreen() {
     value: Script["category"] | "all";
     label: string;
   }> = [
-    { value: "all", label: "All" },
-    { value: "co-parenting", label: "Co-Parenting" },
-    { value: "legal", label: "Legal" },
-    { value: "emotional", label: "Emotional" },
-    { value: "boundaries", label: "Boundaries" },
-  ];
+      { value: "all", label: "All" },
+      { value: "co-parenting", label: "Co-Parenting" },
+      { value: "legal", label: "Legal" },
+      { value: "emotional", label: "Emotional" },
+      { value: "boundaries", label: "Boundaries" },
+    ];
 
   return (
     <ScreenScrollView>
@@ -91,7 +94,7 @@ export default function ScriptsScreen() {
                 style={[
                   styles.categoryLabel,
                   selectedCategory === cat.value &&
-                    styles.categoryLabelSelected,
+                  styles.categoryLabelSelected,
                 ]}
               >
                 {cat.label}
@@ -172,7 +175,7 @@ export default function ScriptsScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
   header: {
     marginBottom: Spacing.md,
@@ -197,9 +200,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.pill,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.light.glassBorder,
-    backgroundColor: Colors.light.glass,
+    backgroundColor: "transparent",
   },
   categoryButtonSelected: {
     backgroundColor: Colors.light.peach500,

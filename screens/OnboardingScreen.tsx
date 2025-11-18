@@ -17,9 +17,15 @@ import Animated, {
   interpolate,
   FadeIn,
   FadeOut,
+  runOnJS,
+  withTiming,
+  useDerivedValue,
+  cancelAnimation,
 } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { ThemedText } from "@/components/ThemedText";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { GlassCard } from "@/components/GlassCard";
 import {
   Colors,
   Spacing,
@@ -134,7 +140,7 @@ export default function OnboardingScreen({
                     desc: "Get guidance anytime",
                   },
                 ].map((feature, index) => (
-                  <View key={index} style={styles.featureRow}>
+                  <GlassCard key={index} style={styles.featureRow}>
                     <View style={styles.featureIconContainer}>
                       <ThemedText style={styles.featureEmoji}>
                         {feature.icon}
@@ -148,7 +154,7 @@ export default function OnboardingScreen({
                         {feature.desc}
                       </ThemedText>
                     </View>
-                  </View>
+                  </GlassCard>
                 ))}
               </View>
             </ScrollView>
@@ -231,29 +237,32 @@ export default function OnboardingScreen({
                     <Pressable
                       key={area.id}
                       onPress={() => toggleFocusArea(area.id)}
-                      style={[
-                        styles.focusCard,
-                        isSelected && styles.focusCardSelected,
-                      ]}
                     >
-                      <ThemedText style={styles.focusCardIcon}>
-                        {area.icon}
-                      </ThemedText>
-                      <ThemedText
+                      <GlassCard
                         style={[
-                          styles.focusCardLabel,
-                          isSelected && styles.focusCardLabelSelected,
-                        ]}
+                          styles.focusCard,
+                          isSelected && styles.focusCardSelected,
+                        ] as any}
                       >
-                        {area.label}
-                      </ThemedText>
-                      {isSelected && (
-                        <View style={styles.checkmark}>
-                          <ThemedText style={styles.checkmarkText}>
-                            ✓
-                          </ThemedText>
-                        </View>
-                      )}
+                        <ThemedText style={styles.focusCardIcon}>
+                          {area.icon}
+                        </ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.focusCardLabel,
+                            isSelected && styles.focusCardLabelSelected,
+                          ]}
+                        >
+                          {area.label}
+                        </ThemedText>
+                        {isSelected && (
+                          <View style={styles.checkmark}>
+                            <ThemedText style={styles.checkmarkText}>
+                              ✓
+                            </ThemedText>
+                          </View>
+                        )}
+                      </GlassCard>
                     </Pressable>
                   );
                 })}
@@ -270,7 +279,7 @@ export default function OnboardingScreen({
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={Gradients.warmBase as [string, string, ...string[]]}
+        colors={[...Gradients.warmBase]}
         style={StyleSheet.absoluteFill}
       />
 
@@ -304,16 +313,86 @@ export default function OnboardingScreen({
               <ThemedText style={styles.backButtonText}>Back</ThemedText>
             </Pressable>
           )}
-          <PrimaryButton
-            title={currentStep === 2 ? "Get Started" : "Continue"}
-            onPress={handleNext}
-            style={
-              currentStep === 0 ? styles.nextButtonFull : styles.nextButton
-            }
-          />
+          {currentStep === 2 ? (
+            <HoldToCommitButton onComplete={handleComplete} />
+          ) : (
+            <PrimaryButton
+              title="Continue"
+              onPress={handleNext}
+              style={
+                currentStep === 0 ? styles.nextButtonFull : styles.nextButton
+              }
+            />
+          )}
         </View>
       </View>
     </View>
+  );
+}
+
+function HoldToCommitButton({ onComplete }: { onComplete: () => void }) {
+  const progress = useSharedValue(0);
+  const scale = useSharedValue(1);
+  const [isHolding, setIsHolding] = useState(false);
+
+  const longPress = Gesture.LongPress()
+    .minDuration(2000)
+    .onBegin(() => {
+      runOnJS(setIsHolding)(true);
+      progress.value = withTiming(1, { duration: 2000 }, (finished) => {
+        if (finished) {
+          runOnJS(onComplete)();
+        }
+      });
+      scale.value = withSpring(0.95);
+    })
+    .onFinalize(() => {
+      runOnJS(setIsHolding)(false);
+      if (progress.value < 1) {
+        progress.value = withTiming(0);
+        scale.value = withSpring(1);
+        cancelAnimation(progress);
+      }
+    });
+
+  useDerivedValue(() => {
+    if (progress.value > 0 && progress.value < 1 && Platform.OS === 'ios') {
+      // Haptic feedback logic would go here, but we need to be careful not to span the bridge too often
+      // For now, we rely on the start/end haptics or a simpler interval in JS if needed
+    }
+  });
+
+  // Simple JS interval for haptics while holding
+  React.useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isHolding) {
+      interval = setInterval(() => {
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }
+      }, 100);
+    }
+    return () => clearInterval(interval);
+  }, [isHolding]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const progressStyle = useAnimatedStyle(() => ({
+    width: `${progress.value * 100}%`,
+  }));
+
+  return (
+    <GestureDetector gesture={longPress}>
+      <Animated.View style={[styles.holdButton, animatedStyle]}>
+        <View style={styles.holdButtonBackground} />
+        <Animated.View style={[styles.holdButtonProgress, progressStyle]} />
+        <ThemedText style={styles.holdButtonText}>
+          {isHolding ? "Hold to Commit..." : "Press & Hold to Commit"}
+        </ThemedText>
+      </Animated.View>
+    </GestureDetector>
   );
 }
 
@@ -365,10 +444,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: Spacing.lg,
     padding: Spacing.lg,
-    backgroundColor: Colors.light.glass,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
-    borderColor: Colors.light.glassBorder,
   },
   featureIconContainer: {
     width: 56,
@@ -442,10 +517,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: Spacing.lg,
-    backgroundColor: Colors.light.glass,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 2,
-    borderColor: Colors.light.glassBorder,
     gap: Spacing.md,
   },
   focusCardSelected: {
@@ -522,5 +593,29 @@ const styles = StyleSheet.create({
   },
   nextButtonFull: {
     flex: 1,
+  },
+  holdButton: {
+    flex: 1,
+    height: Spacing.buttonHeight,
+    borderRadius: BorderRadius.pill,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: Colors.light.glass,
+    borderWidth: 1.5,
+    borderColor: Colors.light.peach500,
+  },
+  holdButtonBackground: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "transparent",
+  },
+  holdButtonProgress: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Colors.light.peach500,
+  },
+  holdButtonText: {
+    ...Typography.button,
+    color: Colors.light.text, // Will need to switch color based on progress if we want contrast, but simple for now
+    zIndex: 1,
   },
 });

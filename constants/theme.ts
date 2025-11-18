@@ -9,52 +9,35 @@ export const MoodColors = {
 };
 
 export const Colors = {
-  light: {
-    text: "#1A1A1A",
-    textSecondary: "#5C5C5C",
-    textTertiary: "#8F8F8F",
-    textDisabled: "#C4C4C4",
-    textOnPeach: "#FFFFFF",
-    buttonText: "#FFFFFF",
-    tabIconDefault: "#8F8F8F",
-    tabIconSelected: "#FFFFFF",
-    link: "#FF8552",
-
-    backgroundRoot: "#FFFBF7",
-    backgroundDefault: "#FFF5EE",
-    backgroundSecondary: "#FEF3E7",
-    backgroundTertiary: "#F9E4D4",
-
-    glass: "rgba(255, 255, 255, 0.7)",
-    glassMedium: "rgba(255, 255, 255, 0.85)",
-    glassHeavy: "rgba(255, 255, 255, 0.95)",
+  // Time of Day Palettes
+  morning: {
+    background: "#FFFBF7", // Warm, bright start
+    text: "#2D2A26",
+    accent: "#FF8552", // Energetic Peach
+    secondary: "#E8D5C4",
+    glass: "rgba(255, 255, 255, 0.6)",
     glassBorder: "rgba(255, 133, 82, 0.15)",
-
-    peach50: "#FFF5F0",
-    peach100: "#FFE8DC",
-    peach200: "#FFD4BE",
-    peach300: "#FFBA94",
-    peach400: "#FF9E6E",
-    peach500: "#FF8552",
-    peach600: "#E56B3D",
-    peach700: "#C4552A",
-    peach800: "#9E421D",
-    peach900: "#7A3116",
-
-    coral: "#FF6B6B",
-    sage: "#95B8A5",
-    lavender: "#C5A3D9",
-    cream: "#F9E4D4",
-    sand: "#E8D5C4",
-
-    success: "#95B8A5",
-    warning: "#FF9E6E",
-    error: "#FF6B6B",
-    info: "#C5A3D9",
   },
-  dark: {
-    text: "#1A1A1A",
-    textSecondary: "#5C5C5C",
+  evening: {
+    background: "#FDF6F0", // Softer, golden hour
+    text: "#2D2A26",
+    accent: "#E56B3D", // Deep Orange
+    secondary: "#DCC0A8",
+    glass: "rgba(255, 255, 255, 0.5)",
+    glassBorder: "rgba(229, 107, 61, 0.15)",
+  },
+  lateNight: {
+    background: "#1A1824", // Deep Indigo/Charcoal - Reducing anxiety
+    text: "#EAEAEA",
+    accent: "#7F7FD5", // Calming Lavender
+    secondary: "#2F2C3C",
+    glass: "rgba(30, 27, 46, 0.6)",
+    glassBorder: "rgba(127, 127, 213, 0.15)",
+  },
+  // Legacy/Shared (for backward compatibility during refactor)
+  light: {
+    text: "#2D2A26",
+    textSecondary: "#666666",
     textTertiary: "#8F8F8F",
     textDisabled: "#C4C4C4",
     textOnPeach: "#FFFFFF",
@@ -104,9 +87,12 @@ export const Spacing = {
   lg: 24,
   xl: 32,
   "2xl": 48,
+  "3xl": 64,
   inputHeight: 56,
   buttonHeight: 56,
-  tabBarHeight: 72,
+  tabBarHeight: 80,
+  // Height of tab bar (80) + Bottom Inset (approx 34) + Extra Buffer (32)
+  bottomScroll: 146,
   headerHeight: 96,
 };
 
@@ -122,50 +108,50 @@ export const BorderRadius = {
 
 export const Typography = {
   displayLarge: {
+    fontFamily: "Fraunces_700Bold",
     fontSize: 56,
-    fontWeight: "700" as const,
   },
   display: {
+    fontFamily: "Fraunces_700Bold",
     fontSize: 44,
-    fontWeight: "700" as const,
   },
   h1: {
+    fontFamily: "Fraunces_700Bold",
     fontSize: 36,
-    fontWeight: "700" as const,
   },
   h2: {
+    fontFamily: "Fraunces_600SemiBold",
     fontSize: 28,
-    fontWeight: "600" as const,
   },
   h3: {
+    fontFamily: "Fraunces_600SemiBold",
     fontSize: 22,
-    fontWeight: "600" as const,
   },
   h4: {
+    fontFamily: "Fraunces_600SemiBold",
     fontSize: 18,
-    fontWeight: "600" as const,
   },
   bodyLarge: {
+    fontFamily: "Outfit_400Regular",
     fontSize: 18,
-    fontWeight: "400" as const,
   },
   body: {
+    fontFamily: "Outfit_400Regular",
     fontSize: 16,
-    fontWeight: "400" as const,
   },
   bodySmall: {
+    fontFamily: "Outfit_400Regular",
     fontSize: 14,
-    fontWeight: "400" as const,
   },
   caption: {
+    fontFamily: "Outfit_500Medium",
     fontSize: 12,
-    fontWeight: "500" as const,
     textTransform: "uppercase" as const,
     letterSpacing: 0.5,
   },
   button: {
+    fontFamily: "Outfit_600SemiBold",
     fontSize: 16,
-    fontWeight: "600" as const,
   },
 };
 
@@ -201,15 +187,15 @@ export const Shadows = {
 };
 
 export const Gradients = {
-  peachPrimary: ["#FF9E6E", "#FF8552"],
-  peachGlow: ["#FFD4BE", "#FF8552"],
-  sunset: ["#FFE8DC", "#FFBA94", "#FF8552"],
-  warmBase: ["#FFFBF7", "#FFF5EE"],
+  peachPrimary: ["#FF9E6E", "#FF8552"] as const,
+  peachGlow: ["#FFD4BE", "#FF8552"] as const,
+  sunset: ["#FFE8DC", "#FFBA94", "#FF8552"] as const,
+  warmBase: ["#FFFBF7", "#FFF5EE"] as const,
   glassShimmer: [
     "rgba(255, 255, 255, 0.9)",
     "rgba(255, 215, 190, 0.3)",
     "rgba(255, 255, 255, 0.9)",
-  ],
+  ] as const,
 };
 
 export const Fonts = Platform.select({

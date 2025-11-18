@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { StyleSheet, View, Pressable, Platform } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { format } from "date-fns";
@@ -18,6 +19,7 @@ import { GlassCard } from "@/components/GlassCard";
 import { GlassInput } from "@/components/GlassInput";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { FadeOutTop } from "@/components/FadeOutTop";
+import { UnsentLetter } from "@/components/UnsentLetter";
 import { storage } from "@/utils/storage";
 import { JournalEntry } from "@/types";
 
@@ -26,12 +28,12 @@ const moods: Array<{
   label: string;
   icon: string;
 }> = [
-  { value: "great", label: "Great", icon: "smile" },
-  { value: "good", label: "Good", icon: "meh" },
-  { value: "okay", label: "Okay", icon: "minus" },
-  { value: "difficult", label: "Difficult", icon: "frown" },
-  { value: "struggling", label: "Struggling", icon: "x" },
-];
+    { value: "great", label: "Great", icon: "smile" },
+    { value: "good", label: "Good", icon: "meh" },
+    { value: "okay", label: "Okay", icon: "minus" },
+    { value: "difficult", label: "Difficult", icon: "frown" },
+    { value: "struggling", label: "Struggling", icon: "x" },
+  ];
 
 export default function JournalScreen() {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
@@ -39,7 +41,7 @@ export default function JournalScreen() {
   const [selectedMood, setSelectedMood] =
     useState<JournalEntry["mood"]>("okay");
   const [content, setContent] = useState("");
-  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
+  const [viewMode, setViewMode] = useState<"list" | "calendar" | "unsent">("list");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedEntry, setSelectedEntry] = useState<
     JournalEntry | undefined
@@ -117,7 +119,7 @@ export default function JournalScreen() {
     // Keep selectedDate so the entry is created for that date
   };
 
-  const toggleViewMode = (mode: "list" | "calendar") => {
+  const toggleViewMode = (mode: "list" | "calendar" | "unsent") => {
     if (Platform.OS === "ios") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
@@ -126,7 +128,12 @@ export default function JournalScreen() {
 
   return (
     <>
-      <ScreenScrollView>
+      <ScreenScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Spacing.bottomScroll },
+        ]}
+      >
         <View style={styles.content}>
           <View style={styles.header}>
             <ThemedText style={styles.title}>Journal</ThemedText>
@@ -187,111 +194,161 @@ export default function JournalScreen() {
                 Calendar
               </ThemedText>
             </Pressable>
+            <Pressable
+              onPress={() => toggleViewMode("unsent")}
+              style={[
+                styles.toggleButton,
+                viewMode === "unsent" && styles.toggleButtonActive,
+              ]}
+            >
+              <Feather
+                name="trash-2" // Changed from 'flame' to 'trash-2' as flame might not exist in this version
+                size={20}
+                color={
+                  viewMode === "unsent"
+                    ? Colors.light.textOnPeach
+                    : Colors.light.peach500
+                }
+              />
+              <ThemedText
+                style={[
+                  styles.toggleText,
+                  viewMode === "unsent" && styles.toggleTextActive,
+                ]}
+              >
+                Burn
+              </ThemedText>
+            </Pressable>
           </View>
 
-          {!showNewEntry && viewMode === "list" && (
-            <PrimaryButton
-              title="New Entry"
-              onPress={() => setShowNewEntry(true)}
-              style={styles.newEntryButton}
-            />
-          )}
-
-          {showNewEntry && (
-            <GlassCard style={styles.newEntryCard}>
-              <ThemedText style={styles.cardTitle}>
-                How are you feeling?
-              </ThemedText>
-
-              <View style={styles.moodSelector}>
-                {moods.map((mood) => (
-                  <Pressable
-                    key={mood.value}
-                    onPress={() => {
-                      setSelectedMood(mood.value);
-                      if (Platform.OS === "ios") {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      }
-                    }}
-                    style={[
-                      styles.moodButton,
-                      selectedMood === mood.value && styles.moodButtonSelected,
-                    ]}
-                  >
-                    <Feather
-                      name={mood.icon as any}
-                      size={24}
-                      color={
-                        selectedMood === mood.value
-                          ? Colors.light.textOnPeach
-                          : getMoodColor(mood.value)
-                      }
-                    />
-                    <ThemedText
-                      style={[
-                        styles.moodLabel,
-                        selectedMood === mood.value && styles.moodLabelSelected,
-                      ]}
-                    >
-                      {mood.label}
-                    </ThemedText>
-                  </Pressable>
-                ))}
-              </View>
-
-              <GlassInput
-                value={content}
-                onChangeText={setContent}
-                placeholder="Write about your day, your feelings, or anything on your mind..."
-                multiline
-                numberOfLines={6}
-                style={styles.entryInput}
+          {viewMode === "unsent" ? (
+            <View style={styles.unsentContainer}>
+              <UnsentLetter
+                onBurnComplete={() => {
+                  setViewMode("list");
+                  if (Platform.OS === "ios") {
+                    Haptics.notificationAsync(
+                      Haptics.NotificationFeedbackType.Success,
+                    );
+                  }
+                }}
               />
-
-              <View style={styles.entryActions}>
-                <PrimaryButton
-                  title="Save Entry"
-                  onPress={handleSaveEntry}
-                  style={styles.saveButton}
-                />
-                <Pressable
-                  onPress={() => setShowNewEntry(false)}
-                  style={styles.cancelButton}
-                >
-                  <ThemedText style={styles.cancelText}>Cancel</ThemedText>
-                </Pressable>
-              </View>
-            </GlassCard>
-          )}
-
-          {viewMode === "calendar" ? (
+            </View>
+          ) : viewMode === "calendar" ? (
             <MoodCalendar entries={entries} onDatePress={handleDatePress} />
           ) : (
             <>
+              {!showNewEntry && (
+                <PrimaryButton
+                  title="New Entry"
+                  onPress={() => setShowNewEntry(true)}
+                  style={styles.newEntryButton}
+                />
+              )}
+
+              {showNewEntry && (
+                <GlassCard style={styles.newEntryCard}>
+                  <ThemedText style={styles.cardTitle}>
+                    How are you feeling?
+                  </ThemedText>
+
+                  <View style={styles.moodSelector}>
+                    {moods.map((mood) => (
+                      <Pressable
+                        key={mood.value}
+                        onPress={() => {
+                          setSelectedMood(mood.value);
+                          if (Platform.OS === "ios") {
+                            Haptics.impactAsync(
+                              Haptics.ImpactFeedbackStyle.Light,
+                            );
+                          }
+                        }}
+                        style={[
+                          styles.moodButton,
+                          selectedMood === mood.value &&
+                          styles.moodButtonSelected,
+                        ]}
+                      >
+                        <Feather
+                          name={mood.icon as any}
+                          size={24}
+                          color={
+                            selectedMood === mood.value
+                              ? Colors.light.textOnPeach
+                              : getMoodColor(mood.value)
+                          }
+                        />
+                        <ThemedText
+                          style={[
+                            styles.moodLabel,
+                            selectedMood === mood.value &&
+                            styles.moodLabelSelected,
+                          ]}
+                        >
+                          {mood.label}
+                        </ThemedText>
+                      </Pressable>
+                    ))}
+                  </View>
+
+                  <GlassInput
+                    value={content}
+                    onChangeText={setContent}
+                    placeholder="Write about your day, your feelings, or anything on your mind..."
+                    multiline
+                    numberOfLines={6}
+                    style={[styles.entryInput, styles.infiniteCanvas] as any}
+                  />
+
+                  <View style={styles.entryActions}>
+                    <PrimaryButton
+                      title="Save Entry"
+                      onPress={handleSaveEntry}
+                      style={styles.saveButton}
+                    />
+                    <Pressable
+                      onPress={() => setShowNewEntry(false)}
+                      style={styles.cancelButton}
+                    >
+                      <ThemedText style={styles.cancelText}>Cancel</ThemedText>
+                    </Pressable>
+                  </View>
+                </GlassCard>
+              )}
+
               {entries.length > 0 && (
                 <View style={styles.entriesList}>
                   <ThemedText style={styles.sectionTitle}>
                     Past Entries
                   </ThemedText>
-                  {entries.map((entry) => (
-                    <GlassCard key={entry.id} style={styles.entryCard}>
-                      <View style={styles.entryHeader}>
-                        <View style={styles.entryMood}>
-                          <View
-                            style={[
-                              styles.moodIndicator,
-                              { backgroundColor: getMoodColor(entry.mood) },
-                            ]}
-                          />
-                          <ThemedText style={styles.entryDate}>
-                            {format(new Date(entry.date), "MMM d, yyyy")}
-                          </ThemedText>
+                  {entries.map((entry, index) => (
+                    <Animated.View
+                      key={entry.id}
+                      entering={FadeInDown.delay(index * 100).springify()}
+                    >
+                      <GlassCard style={styles.entryCard}>
+                        <View style={styles.entryHeader}>
+                          <View style={styles.entryMood}>
+                            <View
+                              style={[
+                                styles.moodIndicator,
+                                { backgroundColor: getMoodColor(entry.mood) },
+                              ]}
+                            />
+                            <ThemedText style={styles.entryDate}>
+                              {format(new Date(entry.date), "MMM d, yyyy")}
+                            </ThemedText>
+                          </View>
                         </View>
-                      </View>
-                      <ThemedText style={styles.entryContent}>
-                        {entry.content}
-                      </ThemedText>
-                    </GlassCard>
+                        <ThemedText
+                          style={styles.entryContent}
+                          numberOfLines={2}
+                        >
+                          {entry.content}
+                        </ThemedText>
+                      </GlassCard>
+                    </Animated.View>
                   ))}
                 </View>
               )}
@@ -299,8 +356,8 @@ export default function JournalScreen() {
               {entries.length === 0 && !showNewEntry && (
                 <GlassCard>
                   <ThemedText style={styles.emptyText}>
-                    Start your journaling journey today. Writing can help
-                    process your emotions and track your healing progress.
+                    Start your journaling journey today. Writing can help process
+                    your emotions and track your healing progress.
                   </ThemedText>
                 </GlassCard>
               )}
@@ -326,6 +383,10 @@ export default function JournalScreen() {
 const styles = StyleSheet.create({
   content: {
     gap: Spacing.lg,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: Spacing.bottomScroll,
   },
   header: {
     marginBottom: Spacing.md,
@@ -409,6 +470,18 @@ const styles = StyleSheet.create({
   },
   entryInput: {
     minHeight: 120,
+  },
+  infiniteCanvas: {
+    borderWidth: 0,
+    backgroundColor: "transparent",
+    fontSize: 18,
+    lineHeight: 28,
+  },
+  unsentContainer: {
+    height: 500,
+    borderRadius: BorderRadius.lg,
+    overflow: 'hidden',
+    backgroundColor: Colors.light.glass,
   },
   entryActions: {
     flexDirection: "row",

@@ -1,21 +1,27 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet, Platform } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import {
+  Canvas,
+  Path,
+  Skia,
+  Paint,
+  vec,
+  SweepGradient,
+} from "@shopify/react-native-skia";
 import Animated, {
   useSharedValue,
-  useAnimatedProps,
   withTiming,
-  withSpring,
+  withRepeat,
+  withSequence,
+  useDerivedValue,
   Easing,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { Colors, Typography } from "@/constants/theme";
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
 interface ProgressRingProps {
-  progress: number;
+  progress: number; // 0 to 100
   size?: number;
   strokeWidth?: number;
   showPercentage?: boolean;
@@ -29,70 +35,67 @@ export function ProgressRing({
   showPercentage = true,
   mode = "percentage",
 }: ProgressRingProps) {
-  const animatedProgress = useSharedValue(0);
+  const progressValue = useSharedValue(0);
+  const breathing = useSharedValue(1);
   const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
+  const center = size / 2;
 
   useEffect(() => {
-    const targetProgress = Math.max(0, Math.min(100, progress));
+    progressValue.value = withTiming(progress / 100, { duration: 1500 });
 
-    if (targetProgress >= 90) {
-      animatedProgress.value = withTiming(targetProgress * 0.9, {
-        duration: 1400,
-        easing: Easing.out(Easing.cubic),
-      });
+    breathing.value = withRepeat(
+      withSequence(
+        withTiming(1.02, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
 
-      setTimeout(() => {
-        animatedProgress.value = withSpring(targetProgress, {
-          damping: 15,
-          stiffness: 100,
-        });
-        if (Platform.OS === "ios" && targetProgress === 100) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
-      }, 1400);
-    } else {
-      animatedProgress.value = withTiming(targetProgress, {
-        duration: 1400,
-        easing: Easing.out(Easing.cubic),
-      });
+    if (Platform.OS === "ios" && progress === 100) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   }, [progress]);
 
-  const animatedProps = useAnimatedProps(() => {
-    const strokeDashoffset =
-      circumference - (circumference * animatedProgress.value) / 100;
-    return {
-      strokeDashoffset,
-    };
+  const path = React.useMemo(() => {
+    const p = Skia.Path.Make();
+    p.addCircle(center, center, radius);
+    return p;
+  }, [center, radius]);
+
+  const animatedPath = useDerivedValue(() => {
+    const p = Skia.Path.Make();
+    p.addArc(
+      { x: center - radius, y: center - radius, width: radius * 2, height: radius * 2 },
+      -90,
+      360 * progressValue.value
+    );
+    return p;
   });
+
+  const transform = useDerivedValue(() => [{ scale: breathing.value }]);
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
-      <Svg width={size} height={size}>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={Colors.light.peach100}
+      <Canvas style={{ width: size, height: size }}>
+        {/* Background Ring */}
+        <Path
+          path={path}
+          color={Colors.light.peach100}
+          style="stroke"
           strokeWidth={strokeWidth}
-          fill="none"
+          strokeCap="round"
         />
-        <AnimatedCircle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={Colors.light.peach500}
+        {/* Progress Ring */}
+        <Path
+          path={animatedPath}
+          color={Colors.light.peach500}
+          style="stroke"
           strokeWidth={strokeWidth}
-          fill="none"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference}
-          strokeLinecap="round"
-          animatedProps={animatedProps}
-          rotation="-90"
-          origin={`${size / 2}, ${size / 2}`}
+          strokeCap="round"
         />
-      </Svg>
+      </Canvas>
+
       {showPercentage && (
         <View style={styles.textContainer}>
           {mode === "days" ? (
